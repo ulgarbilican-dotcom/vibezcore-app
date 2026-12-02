@@ -8,6 +8,11 @@
 >
 > Laatst bijgewerkt: 5 november 2026 (back-up uitgebreid); vorige: 1 november 2026 (fixronde iOS build 68); vorige: 31 oktober 2026 (How it works-schermen); vorige: 28 oktober 2026 (laat) — zie de bovenste regel van §3; vorige: 20 oktober 2026 — toestel-onafhankelijk (T324–T328); vorige: 19 oktober 2026 — toestel-audit (T314, T318, T319) + Android-fixes (T315–T317) klaar; één nieuwe iOS- en Android-build met alles; Galaxy Watch-aab in release-android/.
 
+> **3 dec 2026 — R8-ronde: Wear 26120223 (R8 aan, 1,4 MB i.p.v. 3,4 MB, zelfde upload-sleutel 91:BD:78…) op het interne Wear-testspoor gezet en op de Watch4 getest
+> (State Control Boost + Breathwork vanaf het horloge zelf: operator "stond het goed"; logboek: geen crash/ANR/R8-fout, proces bleef draaien). Telefoon 119 (commit 77a06802,
+> R8 aan) staat op EAS in de wachtrij (build 9d7e3aa4-b220-463e-a67c-0daa4849fa8e); daarna intern testspoor telefoon + koppeling telefoon-horloge testen. Plan operator:
+> telefoon + Wear + winkelvermeldingen (EN/NL als concept klaar) ALLES TEGELIJK indienen, daarna geen aanpassingen meer. Nog NIET ingediend.**
+
 > **2 dec 2026 — Play-melding "DEX-codeoptimalisatie onder drempel" (vermomming 2 %, corrigeren vóór feb 2027) + R8-aanbeveling Wear: R8 AAN in code, NOG NIET gebouwd, NIET op toestel getest:**
 > telefoon: `app.json` → expo-build-properties android `enableMinifyInReleaseBuilds` + `enableShrinkResourcesInReleaseBuilds` = true, plus
 > `extraProguardRules` (eigen pakket `com.ubili.vibezcoreapp.**` blijft staan, bronregels voor stacktraces; `android/` is gitignored en wordt bij prebuild
