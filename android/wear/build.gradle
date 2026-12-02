@@ -74,7 +74,11 @@ android {
       signingConfig signingConfigs.debug
     }
     release {
-      minifyEnabled false
+      /* 2 dec 2026 (Play: R8-aanbeveling voor 26111501): R8 aan voor kleiner/sneller. Zonder hernoemen
+         (proguard-rules.pro: -dontobfuscate), zodat reflectie/XML-verwijzingen niet breken. */
+      minifyEnabled true
+      shrinkResources true
+      proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
       if (signingConfigs.findByName('release') != null) signingConfig signingConfigs.release
     }
   }

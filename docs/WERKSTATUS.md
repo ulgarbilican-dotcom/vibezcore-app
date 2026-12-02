@@ -8,6 +8,17 @@
 >
 > Laatst bijgewerkt: 5 november 2026 (back-up uitgebreid); vorige: 1 november 2026 (fixronde iOS build 68); vorige: 31 oktober 2026 (How it works-schermen); vorige: 28 oktober 2026 (laat) — zie de bovenste regel van §3; vorige: 20 oktober 2026 — toestel-onafhankelijk (T324–T328); vorige: 19 oktober 2026 — toestel-audit (T314, T318, T319) + Android-fixes (T315–T317) klaar; één nieuwe iOS- en Android-build met alles; Galaxy Watch-aab in release-android/.
 
+> **2 dec 2026 — Play-melding "DEX-codeoptimalisatie onder drempel" (vermomming 2 %, corrigeren vóór feb 2027) + R8-aanbeveling Wear: R8 AAN in code, NOG NIET gebouwd, NIET op toestel getest:**
+> telefoon: `app.json` → expo-build-properties android `enableMinifyInReleaseBuilds` + `enableShrinkResourcesInReleaseBuilds` = true, plus
+> `extraProguardRules` (eigen pakket `com.ubili.vibezcoreapp.**` blijft staan, bronregels voor stacktraces; `android/` is gitignored en wordt bij prebuild
+> opnieuw gemaakt, dus de instelling MOET in app.json staan). Wear: `wear-app/build.gradle` (identiek in `android/wear/`) release `minifyEnabled true` +
+> `shrinkResources true` + nieuw `proguard-rules.pro` met `-dontobfuscate` (enkel verkleinen/optimaliseren, geen hernoemen). Lokaal gecompileerd: zie
+> hieronder in dit blok. **Vóór een store-build: testen op A16 + Watch4 (sessies, aankoop/herstel, camera-hartslag, Health, horloge-koppeling, meldingen, Google/Apple-login)**;
+> R8 kan iets laten crashen dat nu werkt. Play toont daarna in de bundel-verkenner (Details) vermomming ≥ 25 %. Mapping-bestand zit in de AAB.
+> Niet gedaan, bewust: "rand tot rand"-aanbevelingen (telefoon 117: beëindigde API's komen niet uit eigen code maar uit bibliotheken; Wear: de schermen zijn
+> uitgebreid afgesteld, niet aanraken) en de 16 KB-waarschuwing (Play toont voor 117 "Ondersteunt 16 KB"; alle 68 64-bit .so in bundel 113/114 zijn 16 KB-uitgelijnd,
+> de melding gaat over bibliotheken met oudere NDK; welke is in Play niet te zien). Handelaarsstatus aangeven vóór 1 feb 2027 is operator (naam/adres).
+
 > **14 nov 2026 — gratis voorproef, teller op horloge ~1 s achter (OPGELOST EN GETEST in Android 114: operator ziet het gelijk; logboek: einde = start + 28,5 s = tikmoment + 30 s, drift 0-1 ms):**
 > oorzaak gemeten in het horloge-logboek (3 gratis voorproeven, wachtmoment 738-788 ms, pulsen 2-6 ms gelijk):
 > `sendPreviewToWatch` stuurde `remainingSec` voor het tikken i.p.v. voor `sentAtMs` (= anker, het vaste
