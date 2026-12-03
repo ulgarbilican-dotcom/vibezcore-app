@@ -8,6 +8,16 @@
 >
 > Laatst bijgewerkt: 5 november 2026 (back-up uitgebreid); vorige: 1 november 2026 (fixronde iOS build 68); vorige: 31 oktober 2026 (How it works-schermen); vorige: 28 oktober 2026 (laat) — zie de bovenste regel van §3; vorige: 20 oktober 2026 — toestel-onafhankelijk (T324–T328); vorige: 19 oktober 2026 — toestel-audit (T314, T318, T319) + Android-fixes (T315–T317) klaar; één nieuwe iOS- en Android-build met alles; Galaxy Watch-aab in release-android/.
 
+> **3 dec 2026 (nog later) — INZENDING 84 IS DOOR PLAY AFGEWEZEN (hieronder staat nog "Wordt beoordeeld": achterhaald). OORZAAK: Supabase-project `vibezcore-audio-library` was GEPAUZEERD, dus inloggen werkte nergens:**
+> Play-melding "Kwaliteitsrichtlijnen voor Wear-apps: Inloggegevens" ("geen toegang tot in-app content met de opgegeven inloggegevens"); bewijsscreenshot toont een inlogscherm van vóór 11 aug 2026
+> (Forgot password onder Sign in, Google-knop boven de velden) met de fout "Upstream fetch failed" = gepauzeerd Supabase. Release 119 (1.0.1) in Productie = "Update afgekeurd";
+> live in de Store staat nog 117 (1.0.0) van 23 nov; "8 wijzigingen nog niet ingediend" in het Publicatieoverzicht. `zotxpyjvcamnlzwdgceh.supabase.co` gaf DNS-fout/521; de ping-log toont "fout" van 22 nov t/m 2 dec.
+> **Hersteld op 3 dec 2026 ± 11:25 via Resume project (data intact): auth=200, db=401 gemeten.** Nog NIET getest: echt inloggen met het reviewer-testaccount op een toestel (wachtwoord niet bij Claude).
+> **Ping (`scripts/supabase-ping.ps1`, niet in git) vernieuwd:** dagelijks 12:00, meet auth + database, bij alles behalve auth=200 en db=200/401/403 → Windows-melding + `SUPABASE-DOWN.txt` op het bureaublad
+> (verdwijnt als het weer gezond is). Alarmpad getest met `-Simuleer`; de toast zelf niet met eigen ogen gezien. **ONBEWEZEN:** of deze ping het project daadwerkelijk wakker houdt (de oude ping deed dat niet:
+> pauze kwam < 1 dag na de eerste ping van 21 nov) en of een db=401 als activiteit telt; Supabase geeft geen garantie. Pc moet om 12:00 aan staan. Echte oplossing = Supabase Pro (operator-beslissing, kosten); aantal betalende gebruikers is niet bekend.
+> **Volgende stap (operator-ja nodig):** opnieuw indienen op Play (afgewezen release 119 + Wear 26120223; eventueel nieuwe inzending), nadat inloggen op een toestel is bevestigd. iOS 1.0.2 blijft zoals hieronder, nog niet bij Apple ingediend.
+
 > **3 dec 2026 (laat) — ALLES INGEDIEND OP PLAY (inzending 84, "Wordt beoordeeld"; 82 en 83 zijn daardoor geannuleerd, zo bedoeld):**
 > telefoon 119 (1.0.1, R8) in Productie, Wear 26120223 (R8) in Productie (Wear OS), EN korte+volledige beschrijving, NL-vertaling (nieuwe taal),
 > telefoonfoto's, feature graphic en 7 nieuwe Wear-foto's (`01 Store-materiaal\Play Wear OS screenshots (3 dec 2026)\geoptimaliseerd\`, 1254x1254;
