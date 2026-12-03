@@ -2993,7 +2993,8 @@ Apple wees 1.0 af omdat HealthKit nergens in de app benoemd stond (de reviewer t
 | Punt | Wie |
 |---|---|
 | Play-uitslag inzending 86; daarna 8 telefoonfoto's live controleren; bij een afwijzing met een oud scherm: bezwaar indienen (5–8 dagen) met de uitleg van G.3 | operator / Claude |
-| Controleren dat iOS 1.0.2 in de App Store zichtbaar is; Age Ratings-vragen vóór 15 jan 2027 | operator |
+| Controleren dat iOS 1.0.2 in de App Store zichtbaar is | operator |
+| Age Ratings (Shared Location = No, Dating = No) zijn op 3 dec 2026 ingevuld via een lege conceptversie 1.0.3 in ASC (niet ingediend, geen build). **Dat concept NIET verwijderen** zolang niet zeker is dat de antwoorden app-breed gelden; ze zijn niet nagegaan voor de live versie 1.0.2 | klaar / Claude |
 | Supabase Pro of een andere manier om pauzeren te voorkomen (kosten); het ping-script werkt enkel als de pc om 12:00 aanstaat | operator-beslissing |
 | Apple Small Business Program: bevestiging nakijken | operator |
 | Handelaarsstatus (EU) aangeven vóór 1 feb 2027 in Play | operator |
