@@ -1,8 +1,9 @@
 # VIBEZCORE — Complete Blueprint (A tot Z)
 
-> Versie 3 november 2026. Vervangt de blueprint van 24 oktober 2026 en de Word-blueprint van 26 juni 2026.
+> Versie 3 december 2026 (volledige update; vorige versie 3 november 2026). Vervangt de blueprint van 24 oktober 2026 en de Word-blueprint van 26 juni 2026.
+> Wat er sinds 3 november veranderde staat gebundeld in **Bijlage G**; de hoofdtekst is op de belangrijkste punten (stand, stores, builds, horloge, back-up, website) bijgewerkt.
 > Geschreven zodat een nieuwe ontwikkelaar of een nieuwe Claude-sessie de app kan overnemen zonder vragen.
-> Alles is nagekeken tegen de code op branch `rollback-vc76-take2` (laatste commits rond `656f54f1`).
+> Alles is nagekeken tegen de code op branch `rollback-vc76-take2` (laatste commits rond `7aa96305`, 3 dec 2026; `app.json` versie 1.0.2).
 > **Deze versie bevat géén wachtwoorden of sleutels** — enkel waar ze staan. De privé-Word-versie in OneDrive heeft een extra bijlage met de waarden.
 
 ---
@@ -33,20 +34,23 @@ Verdienmodel: gratis = 10 audiosessies + kennismaking; **Premium** via de stores
 | Jouw bestanden (beelden, audio, store-materiaal, Word) | `OneDrive › Bureaublad › Vibezcore native app` — opgeruimd op 3 nov 2026 in: `01 Store-materiaal` · `02 Website` · `03 Audio` · `04 Bracelet en hardware` · `05 Sleutels en codes` · `06 Regels` (ook huisstijl) · `07 Beelden en marketing` · `08 Strategie en plannen` · `09 Eli and Bens - Stones and Sterling` · `99 Archief` (verouderd, o.a. oude Expo-app en webapp). Bestandsnamen in Deel E staan nu in die submappen; tekstbestanden (.md/scripts) zijn omgezet naar .docx, originelen in `99 Archief › originele tekstbestanden`. |
 | Bracelet: firmware, schema, stuklijst, PCBWay | `Vibezcore native app › 04 Bracelet en hardware › pcb alle documenten` (firmware = `vibezcore-firmware-correct.zip`) |
 | Back-up van alles (sleutels, geheugen, broncode-zip) | `OneDrive › Documenten › VIBEZCORE-archief` (automatisch na elke Claude-beurt; broncode in `broncode\`) |
+| De premium-website (vibezcore.com, nieuwe versie) | lokaal `C:\Users\ulgar\genone-work\vzx\premium` (eigen lokale git-repo, enkel lokaal bekeken op poort 8152; **niets gepubliceerd**; kopie naar OneDrive pas als de operator "af" zegt). Zie Bijlage G.5 |
 | Waar het werk NU staat | `docs/WERKSTATUS.md` |
 | Harde regels | `CLAUDE.md` |
 | Alle wetenschap/tempo's | `docs/VIBEZCORE_SCIENCE_A_TOT_Z.md` |
 | UI-regels | `docs/UI_EN_BEWEGINGSREGELS.md`, `docs/MERK_ANKER.md` |
 | Testlogboek | `docs/TEST_LOG.md` |
 
-### 0.3 Stand op 3 november 2026
+### 0.3 Stand op 3 december 2026
 
 | Onderdeel | Stand |
 |---|---|
-| Android (Google Play) | Productie = versie van 20 juli 2026. Android 113 + Wear 26110314 bij interne testers. Verklaring voorgrondservices ter beoordeling. |
-| iOS (App Store) | 1.0 (build 89) + maand, jaar, dagpas ingediend, "Waiting for Review". |
-| Betalingen | Google: bank BE …4695, 15 %-programma ingeschreven. Apple: Paid Apps-overeenkomst, bank (Wise) en W-8BEN actief; Small Business Program aangevraagd. |
-| Volgende stap | Na goedkeuring Google → 113 + Wear naar productie. Na goedkeuring Apple → iOS 1.0.1 met discrete Apple Watch-dimstand. |
+| iOS (App Store) | **1.0.2 goedgekeurd: "Ready for Distribution" (3 dec 2026)**. Zelfde code als 1.0.1 (build 93), enkel nieuwe App Store-foto's (9 iPhone, 7 Apple Watch), EN- en nieuwe NL-lokalisatie. 1.0 werd op 10 nov op 2.5.1 (HealthKit niet zichtbaar benoemd) afgewezen, daarna verholpen (zie G.2) en goedgekeurd; 1.0.1 (build 92) ingediend 15 nov. Nog te doen: op een iPhone controleren dat 1.0.2 zichtbaar is; Age Ratings-vragen (locatie delen, dating) vóór 15 jan 2027. |
+| Android (Google Play) | Live in Productie: telefoon versiecode 117 (1.0.0) sinds 23 nov. **Inzending 86 (3 dec 12:13) wordt beoordeeld**: Productie 119 (1.0.1, R8 aan) + Wear OS 26120223 (R8 aan) + winkelvermelding EN/NL + 8 telefoonfoto's; spoor "Gesloten test - Alpha" onderbroken (stond nog op een oude build). Inzending 84 afgewezen (reviewer kon niet inloggen: Supabase gepauzeerd), 85 geannuleerd. |
+| Backend / Supabase | Het gratis Supabase-project was gepauzeerd (ping-log "fout" 22 nov–2 dec) en op 3 dec hersteld via Resume project. Ping-script dagelijks 12:00 (`scripts/supabase-ping.ps1`, niet in git) meldt het als het weer onbereikbaar is; of dat pauzeren voorkomt is **onbewezen**. Supabase Pro = operator-beslissing. |
+| Reviewer-accounts | Play: `ulgarbilican+reviewer@gmail.com` (e-mail+wachtwoord, Premium via `subscriptions`-rij tot 3 dec 2028). Apple: demo-account `ulgarbilican+appletest@gmail.com`. Wachtwoorden staan niet in dit document. |
+| Betalingen | Google: bank BE …4695, 15 %-programma. Apple: Paid Apps-overeenkomst, bank (Wise) en W-8BEN actief; Small Business Program aangevraagd 3 nov (bevestiging niet nagekeken). |
+| Volgende stap | Uitslag Play (86) afwachten, daarna de 8 telefoonfoto's live controleren. Niets wijzigen in Play tot dan. |
 
 ### 0.4 Hoe dit document is opgebouwd
 
@@ -330,7 +334,7 @@ met `<Stack.Screen options=…/>`).
 #### A.3.3 Intro → welkomstscherm (gast-first)
 
 - `src/app/intro.tsx` — **eerste keer ooit** (sinds 25 okt 2026): 5 korte schermen (belofte, State Control, Breathwork,
-  Audio Library, start), Skip altijd zichtbaar, laatste knop "Continue" → zet `appIntroSeenAt` en `router.replace('/welcome')`.
+  Audio Library, start), Skip altijd zichtbaar. *Herwerkt 14–15 nov 2026:* telefoononderkant verborgen met zachte fade (8-staps), stap 2–4 = één glaskaart (`VibezGlass`) met rustige rijen en zacht licht in de accentkleur van de pagina, "Next" als tekst zonder knop (enige uitzondering, vastgelegd in `UI_EN_BEWEGINGSREGELS.md`), nieuw horlogebeeld `assets/intro/watch-band.png`, laatste stap met drie glaskaarten; het welkomstscherm heeft geen Premium-regel meer. laatste knop "Continue" → zet `appIntroSeenAt` en `router.replace('/welcome')`.
   Opnieuw te bekijken via Settings (`/intro?replay=1`).
 - `src/app/welcome.tsx` — paginahoge achtergrondfoto, woordmerk + tagline bovenaan, **drie** gelijkwaardige glazen
   productknoppen onderaan, daaronder "**Sign In** or **Create Account**" → `router.replace('/account')` (formulier meteen open
@@ -1244,14 +1248,16 @@ Uit `vibezcore-backend/supabase/migrations/` + `vibezcore-app/docs/backend/` + `
 |---|---|
 | Ontwikkelaarsaccount | **Particulier** (geen KBO/zelfstandige) — afgemaakte keuze, niet opnieuw ter discussie stellen (memory) |
 | Package | `com.ubili.vibezcoreapp` |
-| Productie | Laatst gepubliceerd 20 juli 2026. Telefoonbuild 113 + Wear-bundel 26110314 gaan pas naar productie na goedkeuring van de FGS-verklaring |
+| Productie | Live: telefoon 117 (1.0.0, sinds 23 nov 2026). In beoordeling (inzending 86, 3 dec): telefoon 119 (1.0.1, R8) + Wear 26120223 + vermelding EN/NL + 8 telefoonfoto's + 7 Wear-foto's. Eerdere inzendingen: 76 (Wear, afgewezen op WO-V15/WO-V16), 77, 84 (afgewezen: inloggegevens, Supabase gepauzeerd), 85 (geannuleerd) |
 | Tracks | Interne test (telefoons); **Wear OS-track** (`wear:internal`) voor de Galaxy Watch-bundel (aparte AAB, ondertekend met uploadsleutel; procedure `docs/WEAR_RELEASE.md`) |
 | Upload | EAS `submit` → `internal`/draft, maar het service-account (`vibezcore-iap-verify`) heeft **geen release-rechten** → operator sleept de AAB uit `release-android/` zelf in Play Console |
-| Voorgrondservices-verklaring | HEALTH + MEDIA_PLAYBACK, **verstuurd ter beoordeling 3 nov 2026** met telefoon- en horlogevideo (`docs/store/PLAY_FGS_VERKLARING_2026-11-02.md`) |
+| Voorgrondservices-verklaring | HEALTH + MEDIA_PLAYBACK, verstuurd 3 nov 2026, goedgekeurd (versie 113 ging 4 nov live) (`docs/store/PLAY_FGS_VERKLARING_2026-11-02.md`) |
+| Inloggegevens voor de reviewer | App-content → Inloggegevens: account `ulgarbilican+reviewer@gmail.com` + instructies (Account-tab). Het oude reviewer-account had enkel Google-login en werkte niet voor Googles beoordelaar |
 | Servicekosten 15 % | Accountgroep (enkel VIBEZCORE) aangemaakt + voorwaarden aanvaard (3 nov) |
 | Uitbetaling | Belgische bankrekening, maandelijks, drempel €1 |
 | Abonnementen | "VIBEZCORE Premium — Monthly/Yearly" (namen 28 okt), base plan `monthly`, jaar zonder aanbiedingen; dagpas eenmalig product `vibezcore_day_pass`, optie `day-pass`, 174 landen |
-| Nog te doen (laatst gemeld) | Data safety + Health-formulier (`docs/PRIVACY_FORMULIEREN_BACKUP_SYNC.md`), Play App Signing SHA-1 voor Google-login in Google Cloud (28 okt open), grace period, win-back offers |
+| Nog te doen (laatst gemeld) | Data safety + Health-formulier (`docs/PRIVACY_FORMULIEREN_BACKUP_SYNC.md`), Play App Signing SHA-1 voor Google-login in Google Cloud (28 okt open), grace period, win-back offers; handelaarsstatus aangeven vóór 1 feb 2027 (operator: naam/adres); 16 KB-melding (komt uit bibliotheken met oudere NDK, bundel zelf is uitgelijnd) |
+| Tracks (let op) | Een oude build (93, 1.0.0, 16 juli) stond nog in "Gesloten test - Alpha" (178 landen, 0 testers); dat spoor is op 3 dec onderbroken (omkeerbaar via "Track hervatten"). Controleer bij een afwijzing met een oud scherm altijd alle sporen |
 | Store-teksten | `docs/PLAY_STORE_TEKSTEN.md`, `docs/store/play-listing-en.txt` |
 
 #### B.5.2 App Store Connect
@@ -1259,13 +1265,15 @@ Uit `vibezcore-backend/supabase/migrations/` + `vibezcore-app/docs/backend/` + `
 | Item | Stand |
 |---|---|
 | App | Bundle `com.ubili.vibezcoreapp`, ASC App ID `6791124857`, Team `88AL3UW7L7` |
-| Indiening | **iOS 1.0 (build 89) ingediend 2 nov 2026 23:12 — "Waiting for Review"**, 5 onderdelen: app, Monthly, Yearly, groep "VIBEZCORE Premium/Audio", Day Pass 24h (Non-Renewing). Oude afgewezen indiening van juli geannuleerd. Apple Watch-dimstand komt pas in 1.0.1 |
+| Stand (3 dec 2026) | **1.0.2 (build 93) = "Ready for Distribution"**. Tijdlijn: 1.0 (89) ingediend 2 nov → afgewezen 10 nov (2.5.1) → build 90 opnieuw ingediend 10 nov → goedgekeurd; 1.0.1 (build 92) ingediend 15 nov; 1.0.2 (build 93, enkel nieuwe foto's + NL-lokalisatie) ingediend 3 dec en dezelfde dag goedgekeurd. Reviewer-demo-account: `ulgarbilican+appletest@gmail.com` |
+| Indiening (historisch) | **iOS 1.0 (build 89) ingediend 2 nov 2026 23:12 — "Waiting for Review"**, 5 onderdelen: app, Monthly, Yearly, groep "VIBEZCORE Premium/Audio", Day Pass 24h (Non-Renewing). Oude afgewezen indiening van juli geannuleerd. Apple Watch-dimstand komt pas in 1.0.1 |
 | IAP-items | `vibezcore_audio_monthly` (€9,99, niveau 2), `vibezcore_premium_yearly` (€69,99, niveau 1, Family Sharing), `vibezcore_day_pass_24h` (Non-Renewing, €1,29); elk met review-screenshot + notities; geen intro-aanbiedingen |
 | Overeenkomsten | Paid Apps + Free Apps Agreement actief; nieuwe licentieovereenkomst aanvaard 1 nov |
 | Bank / belasting | Wise Europe (EUR) actief; W-8BEN actief |
 | Small Business Program | **Aangevraagd 3 nov 2026** door operator — wacht op bevestiging Apple (15 % i.p.v. 30 %) |
 | Leeftijd | **13+** (override; app-regel: onder 18 met ouder) |
 | Privacylabel | Health, Fitness, Product Interaction gekoppeld (App Functionality, geen tracking) |
+| Zoekwoorden / teksten 1.0.2 | Ondertitel EN én NL "Mindset, Discipline, Focus"; EN-keywords `breathwork,calm,sleep,stress,anxiety,relax,meditation,mindfulness,stoic,watch,confidence`; NL-keywords `ademhaling,rust,slaap,stress,zelfvertrouwen,ontspanning,meditatie,angst,concentratie,horloge,kalmte` (NL-teksten zijn voorstellen van Claude, niet van de operator); beschrijving in `OneDrive › 01 Store-materiaal › iOS teksten (3 dec 2026)` |
 | Teksten | `docs/APPSTORE_TEKSTEN_2026-11-01.md`, `docs/store/APPSTORE_BESCHRIJVING_2026-11-02.txt`; Terms = `https://www.vibezcore.com/terms-and-conditions`, Privacy = `/privacy-policy`, Support = `/support` |
 | Afwijzing juli (7 punten) | punt per punt opgelost (zie WERKSTATUS 2 nov): 2.1(a/b), 2.3.10, 3.1.2(c), 4 (AppleAuthenticationButton), 5.1.1(v), 1.5 |
 | Risico | Dagpas-type: als Apple het toch als iets anders wil zien, product-ID-logica (`isDayPassProductId`) vangt beide ID's op |
@@ -2125,7 +2133,7 @@ Regels (bindend, `docs/WEAR_RELEASE.md` §0, sinds 27 okt 2026 — bundel 261027
 
 - `namespace com.ubili.vibezcoreapp.wear`, **`applicationId com.ubili.vibezcoreapp`** (zelfde als de telefoon — vereist voor embedded companion), `minSdk 30`, compile/target SDK van de root-project.
 - `versionCode` = `-PwearVersionCode=…` of automatisch **`yyMMddHH`** (bv. `26110314` = 3 nov 2026, 14 u). Moet altijd hoger zijn dan de vorige upload en staat los van de telefoon-versioncode (die zit rond 113).
-- `versionName "1.0.0"`, Java/Kotlin 17, `minifyEnabled false`.
+- `versionName "1.0.0"`, Java/Kotlin 17. **Sinds 2 dec 2026: `minifyEnabled true` + `shrinkResources true`** met `wear-app/proguard-rules.pro` (`-dontobfuscate`: enkel verkleinen, niet hernoemen; eigen pakket + `WearableListenerService` blijven staan). Bundel 1,4 MB i.p.v. 3,4 MB. `android/wear/` is de kopie van `wear-app/` en moet identiek blijven. Opstartscherm via `androidx.core:core-splashscreen 1.2.0` (thema `VzWearTheme.Starting`, `vz_splash.xml`, icoon 48 dp op zwart; Play-eisen WO-V15/WO-V16).
 - Dependencies: `androidx.core:core-ktx 1.13.1`, `activity-ktx 1.9.3`, `androidx.wear:wear 1.3.0` (ambient), `wear-ongoing 1.0.0` (Ongoing Activity), `play-services-wearable 18.2.0` (MessageClient/DataClient).
 - **Signing:**
   - debug: `android/app/debug.keystore` (zelfde als de telefoon-dev-build). Google Play Services levert berichten **enkel tussen apps met dezelfde handtekening** — een horloge-app met een andere sleutel (bv. via kabel geïnstalleerd met de standaard `~/.android`-sleutel) ontvangt niets en zijn `state/ack` komt niet aan (telefoon én horloge trillen dan samen; gezien 2 nov 2026).
@@ -2941,3 +2949,56 @@ Gevonden tijdens het schrijven van deze blueprint. Niets hiervan is al aangepast
 - Gumroad-endpoints en `/api/iap-verify` in de backend zijn verouderd.
 
 ---
+
+---
+
+## Bijlage G — Wijzigingen sinds 3 november 2026 (stand 3 december 2026)
+
+Bron: `git log`, `docs/WERKSTATUS.md`, geheugen. Kort; details per punt staan in WERKSTATUS.
+
+### G.1 Releases en versies
+
+| Platform | Versie | Datum / opmerking |
+|---|---|---|
+| Android telefoon | 113 live 4 nov → 114 (intern, 14 nov) → 115/116 → **117 live 23 nov** (1.0.0) → **119 (1.0.1, R8)** in beoordeling | `app.json` versie nu 1.0.2 (voor iOS); Android-versiecode los daarvan |
+| Wear OS | 26110415 (4 nov live) → 26111316 → 26111501 → **26120223 (R8)** in beoordeling | Versiecode = `yyMMddHH` (zie D1.2) |
+| iOS | 1.0 (89, 90) → 1.0.1 (92) → **1.0.2 (93, goedgekeurd 3 dec)** | EAS-plan Starter opgezegd 14 nov (loopt tot 2 dec; daarna gratis quotum, trage wachtrij) — kosten/quota nakijken vóór een build |
+
+### G.2 Apple: 2.5.1 en Apple Health (10 nov)
+
+Apple wees 1.0 af omdat HealthKit nergens in de app benoemd stond (de reviewer testte zonder Apple Watch). Oplossing: in Profile › Settings & support staat op iPhone **altijd** een regel "Apple Health" (status Allowed / Not allowed / Not set, tik = uitleg + Allow Workouts of Manage in Settings), en vóór Apple's eigen toestemmingsvraag verschijnt eerst een VIBEZCORE-kaart met dezelfde tekst (`APPLE_HEALTH_PURPOSE` en `showAppleHealthInfo()` in `src/utils/watch-setup-tip.ts`; kaart max. één keer per app-start). De tekst zegt: HealthKit wordt enkel gebruikt om een Mind & Body-workoutsessie op de Apple Watch te starten terwijl een sessie loopt. De vlag `HEALTH_INTEGRATION_ENABLED` (hartslag lezen uit Health) blijft `false`; dit is enkel de workout-toestemming voor de horloge-haptiek.
+
+### G.3 Google Play: afwijzingen en R8
+
+- Inzending 76 (Wear) afgewezen op **WO-V15** (opstartscherm = app-icoon 48 dp op zwart) en **WO-V16** (rond-scherm-marges): opgelost met Splash Screen API en nieuwe `RoundFit.kt`, `RoundList.kt`, `WearUi.kt` (lijsten met "lens" bij scrollen, veilige marges op ronde en vierkante schermen).
+- Inzending 84 afgewezen: de beoordelaar kon niet inloggen. Oorzaken: gepauzeerd Supabase-project, een reviewer-account zonder wachtwoord, en een oude testbuild in het Alpha-spoor. Zie 0.3 en B.5.1.
+- 2 dec: Play-melding over te lage code-optimalisatie. R8 staat nu aan: telefoon via `app.json` → `expo-build-properties` (`enableMinifyInReleaseBuilds`, `enableShrinkResourcesInReleaseBuilds`, `extraProguardRules` houdt het eigen pakket intact; `android/` is gitignored en wordt bij prebuild opnieuw gemaakt, dus de instelling hoort in `app.json`); Wear via `wear-app/build.gradle` + `proguard-rules.pro`. Getest op Watch4 (State Control, Breathwork), geen crash in het logboek. **Vóór elke store-build opnieuw op A16 + Watch4 testen** (sessies, aankoop/herstel, camera-hartslag, Health, horloge-koppeling, meldingen, Google/Apple-login), want R8 kan iets laten falen dat nu werkt.
+
+### G.4 App-wijzigingen (code)
+
+- **Intro** herwerkt (zie A.3.3) en welkomstscherm zonder Premium-regel.
+- **Gratis voorproef:** de teller op het horloge liep ~1 s achter (de resterende tijd werd vóór het tikmoment gestuurd); nu wordt de startvertraging eraf getrokken (`src/services/bracelet-haptics.ts`). Op toestel gemeten: drift 0–1 ms.
+- **Horloge (Wear OS):** één Sleep-teal (Tree of Life), lettergrootte-limiet 1,1, lijsten met gelijke grootte, compacte instellingen, glasknoppen, Done-knop in Haptics, geteste vierkante-schermpad, volledige multi-formaat-audit. **Apple Watch:** pulsring dun en weg vóór de volgende slag; sessiering en ademboog even groot en altijd binnen het scherm.
+- **iOS-icoon:** 1.0.1 kreeg een witte tegel met zwarte V, daarna teruggezet naar het origineel (zwarte tegel, witte V) tot nader order.
+- **Meetversies** van het horloge (VzLog altijd aan) mogen nooit naar Production; voor Production een schone build met nieuwe versiecode.
+
+### G.5 Website en overige projecten
+
+- **Premium-website** (nieuwe vibezcore.com, statisch): map `C:\Users\ulgar\genone-work\vzx\premium`, eigen lokale git-repo, bekeken op `http://localhost:8152/`; `sync-fotos.py` (in `vzx\`) kopieert gebruikte afbeeldingen naar OneDrive. Afbeeldingen krijgen cache-busting `?v=N`. Niets gepubliceerd; de Wix-website blijft de live site. Afspraken: eerst meten, vaste variabelen, geen gokken; Apple-niveau beweging; één glasrecept. Recent: bracelet-hero (marmeren kralen + pod met onze V en schuine naadlijnen), homepage-bracelet op eigen witte foto, popupkaarten van de edelstenen krijgen op mobiel een eigen foto-zoom (pinch/slepen/dubbeltik) zodat de pagina niet vastloopt bij inzoomen (3 dec 2026). Kopie naar OneDrive/Drive pas als de operator "af" zegt.
+- **Studio GenOne** (freelance-studio van de operator): eigen privé-repo `studio-genone` (`C:\Users\ulgar\studio-genone`, lees `STATUS.md`), bijgewerkt door `scripts/sync-studio-repo.py`; scripts en renderbeelden gaan mee in de automatische back-up.
+- **Back-up (5 nov):** de Stop-hook (`scripts/backup-to-onedrive.sh`) kopieert ook de Claude-chats zonder afbeeldingen (`scripts/backup-chats.py`) en de Studio GenOne-werkbestanden naar `OneDrive › Documenten › VIBEZCORE-archief`.
+
+### G.6 Open punten (3 dec 2026)
+
+| Punt | Wie |
+|---|---|
+| Play-uitslag inzending 86; daarna 8 telefoonfoto's live controleren; bij een afwijzing met een oud scherm: bezwaar indienen (5–8 dagen) met de uitleg van G.3 | operator / Claude |
+| Controleren dat iOS 1.0.2 in de App Store zichtbaar is; Age Ratings-vragen vóór 15 jan 2027 | operator |
+| Supabase Pro of een andere manier om pauzeren te voorkomen (kosten); het ping-script werkt enkel als de pc om 12:00 aanstaat | operator-beslissing |
+| Apple Small Business Program: bevestiging nakijken | operator |
+| Handelaarsstatus (EU) aangeven vóór 1 feb 2027 in Play | operator |
+| NL-teksten in App Store Connect (keywords, promo, What's New) zijn voorstellen van Claude: bevestigen of aanpassen | operator |
+| Bijlage F (verouderde docs, backend-webhook voor `vibezcore_premium_yearly`, testcodes in bracelet-migratie, premium-audio-bewaking) is op deze punten niet opnieuw nagekeken en kan nog gelden | Claude bij volgende ronde |
+
+> Niet opnieuw nagekeken voor deze update: Bijlage F en Deel E (OneDrive-bestanden) zijn niet tegen de huidige map- en codestand gecontroleerd; aantallen (sessies, technieken) en prijzen komen uit het vorige blueprint en WERKSTATUS.
+
