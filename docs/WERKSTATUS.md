@@ -8,6 +8,16 @@
 >
 > Laatst bijgewerkt: 5 november 2026 (back-up uitgebreid); vorige: 1 november 2026 (fixronde iOS build 68); vorige: 31 oktober 2026 (How it works-schermen); vorige: 28 oktober 2026 (laat) — zie de bovenste regel van §3; vorige: 20 oktober 2026 — toestel-onafhankelijk (T324–T328); vorige: 19 oktober 2026 — toestel-audit (T314, T318, T319) + Android-fixes (T315–T317) klaar; één nieuwe iOS- en Android-build met alles; Galaxy Watch-aab in release-android/.
 
+> **3 dec 2026 (laat) — ALLES INGEDIEND OP PLAY (inzending 84, "Wordt beoordeeld"; 82 en 83 zijn daardoor geannuleerd, zo bedoeld):**
+> telefoon 119 (1.0.1, R8) in Productie, Wear 26120223 (R8) in Productie (Wear OS), EN korte+volledige beschrijving, NL-vertaling (nieuwe taal),
+> telefoonfoto's, feature graphic en 7 nieuwe Wear-foto's (`01 Store-materiaal\Play Wear OS screenshots (3 dec 2026)\geoptimaliseerd\`, 1254x1254;
+> NL erft de afbeeldingen van de standaardtaal). Uitrol 100 %. Release-opmerkingen "Performance and stability improvements." / NL-versie: tekst van Claude,
+> niet van de operator. Verklaring "AI-items" op de Review-stap NIET ingevuld (Play liet het door). Niets meer wijzigen tot de beoordeling klaar is.
+> **iOS 1.0.2 = enkel nieuwe App Store-foto's (zelfde code als 1.0.1; versienummer 1.0.2 in `app.json`):** build 93 (EAS c89d874b) geüpload naar App Store Connect,
+> versie 1.0.2 aangemaakt, build 93 gekoppeld, 4 nieuwe foto's (1320x2868: Welcome, State Control, Breathwork, Growth Audio) bij "large display" vervangen de 8 oude;
+> "What's New" = "Updated App Store screenshots."; review-notities aangepast naar 1.0.2/build 93. **NOG NIET bij Apple ingediend: "Add for Review" is de volgende stap (operator).**
+> Apple Watch-foto's (5 stuks 396x484, uit 1.0.1) ongemoeid: geen nieuwe Apple Watch-opnames beschikbaar.
+
 > **3 dec 2026 — R8-ronde: Wear 26120223 (R8 aan, 1,4 MB i.p.v. 3,4 MB, zelfde upload-sleutel 91:BD:78…) op het interne Wear-testspoor gezet en op de Watch4 getest
 > (State Control Boost + Breathwork vanaf het horloge zelf: operator "stond het goed"; logboek: geen crash/ANR/R8-fout, proces bleef draaien). Telefoon 119 (commit 77a06802,
 > R8 aan) staat op EAS in de wachtrij (build 9d7e3aa4-b220-463e-a67c-0daa4849fa8e); daarna intern testspoor telefoon + koppeling telefoon-horloge testen. Plan operator:
