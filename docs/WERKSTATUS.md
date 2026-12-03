@@ -16,7 +16,12 @@
 > **iOS 1.0.2 = enkel nieuwe App Store-foto's (zelfde code als 1.0.1; versienummer 1.0.2 in `app.json`):** build 93 (EAS c89d874b) geüpload naar App Store Connect,
 > versie 1.0.2 aangemaakt, build 93 gekoppeld, 4 nieuwe foto's (1320x2868: Welcome, State Control, Breathwork, Growth Audio) bij "large display" vervangen de 8 oude;
 > "What's New" = "Updated App Store screenshots."; review-notities aangepast naar 1.0.2/build 93. **NOG NIET bij Apple ingediend: "Add for Review" is de volgende stap (operator).**
-> Apple Watch-foto's (5 stuks 396x484, uit 1.0.1) ongemoeid: geen nieuwe Apple Watch-opnames beschikbaar.
+> **Bijgewerkt later op 3 dec:** Apple Watch-foto's zijn nu WEL vervangen: 7 nieuwe (396x484, uit de Wear-set, met 09:41 en label STATE CONTROL/BREATHWORK;
+> `01 Store-materiaal\Apple Watch nieuw 396x484 met tijd en label (3 dec 2026)\`). EN-beschrijving = nieuwe Play-tekst met iPhone/Apple Watch en Apple-abonnementsregel
+> (3982 tekens; regel "Questions?" geschrapt, support staat in het Support URL-veld). NIEUW: Nederlandse lokalisatie (Dutch) in 1.0.2 = bestaande Play-NL-tekst met
+> platformwoorden aangepast, 3956 tekens; geschrapt om onder 4000 te blijven: Kickstarter-regel, zin "Samen ondersteunen…", zin "Anders dan andere ademhalingsapps…",
+> Apple-regel ingekort (terms/privacy-links blijven). NL keywords/support/promo/What's New zijn voorstellen van Claude (niet van de operator). Alles opgeslagen en na herladen gecontroleerd; foto's erft NL van EN.
+> Teksten staan in `01 Store-materiaal\iOS teksten (3 dec 2026)\` (`iOS_description_NL_4000.txt`). **"Add for Review" blijft aan de operator.**
 
 > **3 dec 2026 — R8-ronde: Wear 26120223 (R8 aan, 1,4 MB i.p.v. 3,4 MB, zelfde upload-sleutel 91:BD:78…) op het interne Wear-testspoor gezet en op de Watch4 getest
 > (State Control Boost + Breathwork vanaf het horloge zelf: operator "stond het goed"; logboek: geen crash/ANR/R8-fout, proces bleef draaien). Telefoon 119 (commit 77a06802,
