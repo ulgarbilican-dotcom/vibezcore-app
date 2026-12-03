@@ -22,6 +22,10 @@
 > platformwoorden aangepast, 3956 tekens; geschrapt om onder 4000 te blijven: Kickstarter-regel, zin "Samen ondersteunen…", zin "Anders dan andere ademhalingsapps…",
 > Apple-regel ingekort (terms/privacy-links blijven). NL keywords/support/promo/What's New zijn voorstellen van Claude (niet van de operator). Alles opgeslagen en na herladen gecontroleerd; foto's erft NL van EN.
 > Teksten staan in `01 Store-materiaal\iOS teksten (3 dec 2026)\` (`iOS_description_NL_4000.txt`). **"Add for Review" blijft aan de operator.**
+> **Later op 3 dec (operator-correcties):** Promotional text = de Play-korte-beschrijving letterlijk (EN "Sleep, balance, calm, focus, stress-free, self-awareness and personal growth",
+> NL "Slaap, balans, rust, focus, stressvrij, zelfinzicht en persoonlijke groei"). Keywords (na herladen gecontroleerd): EN `breathwork,calm,sleep,stress,anxiety,relax,meditation,mindfulness,stoic,watch,confidence` (88);
+> NL `ademhaling,rust,slaap,stress,zelfvertrouwen,ontspanning,meditatie,angst,concentratie,horloge,kalmte` (99). "haptisch" eruit (niemand zoekt erop); focus/mindset/discipline niet herhaald omdat ze in de ondertitel staan
+> ("Mindset, Discipline, Focus", in EN én NL). Operator zei dat de regel tegen meditatie/mindfulness/angst mocht vervallen: bewust opgenomen, aan de operator om te bevestigen. NL-ondertitel is nog de Engelse tekst.
 
 > **3 dec 2026 — R8-ronde: Wear 26120223 (R8 aan, 1,4 MB i.p.v. 3,4 MB, zelfde upload-sleutel 91:BD:78…) op het interne Wear-testspoor gezet en op de Watch4 getest
 > (State Control Boost + Breathwork vanaf het horloge zelf: operator "stond het goed"; logboek: geen crash/ANR/R8-fout, proces bleef draaien). Telefoon 119 (commit 77a06802,
