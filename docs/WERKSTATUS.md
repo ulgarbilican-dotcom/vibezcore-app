@@ -8,6 +8,11 @@
 >
 > Laatst bijgewerkt: 5 november 2026 (back-up uitgebreid); vorige: 1 november 2026 (fixronde iOS build 68); vorige: 31 oktober 2026 (How it works-schermen); vorige: 28 oktober 2026 (laat) — zie de bovenste regel van §3; vorige: 20 oktober 2026 — toestel-onafhankelijk (T324–T328); vorige: 19 oktober 2026 — toestel-audit (T314, T318, T319) + Android-fixes (T315–T317) klaar; één nieuwe iOS- en Android-build met alles; Galaxy Watch-aab in release-android/.
 
+> **3 dec 2026 (iOS 1.0.2 gecontroleerd in ASC, NIET ingediend):** build 93 gekoppeld, demo-account `ulgarbilican+appletest@gmail.com`, Support URL https://www.vibezcore.com/support.
+> Door de operator aangepast en na herladen gelezen: keywords EN `breathwork,calm,sleep,stress,anxiety,relax,meditation,mindfulness,stoic,watch,confidence,focus,heart` (100), NL `ademhaling,slaap,stress,focus,rust,ontspanning,zelfvertrouwen,angst,hartslag,smartwatch,balans,groei` (100).
+> **Ondertitel (App Information):** EN én NL staan beide op "Breathwork/State Control/Audio" (door de operator; EN stond eerst "Mindset, Discipline, Focus"). Gelezen na herladen. De NL-ondertitel is dus (nog) Engels: operator-beslissing of die Nederlands moet.
+> "Add for Review" = eigen klik van de operator, door Claude niet gedaan.
+>
 > **3 dec 2026 (nog later) — INZENDING 84 IS DOOR PLAY AFGEWEZEN (hieronder staat nog "Wordt beoordeeld": achterhaald). OORZAAK: Supabase-project `vibezcore-audio-library` was GEPAUZEERD, dus inloggen werkte nergens:**
 > Play-melding "Kwaliteitsrichtlijnen voor Wear-apps: Inloggegevens" ("geen toegang tot in-app content met de opgegeven inloggegevens"); bewijsscreenshot toont een inlogscherm van vóór 11 aug 2026
 > (Forgot password onder Sign in, Google-knop boven de velden) met de fout "Upstream fetch failed" = gepauzeerd Supabase. Release 119 (1.0.1) in Productie = "Update afgekeurd";
