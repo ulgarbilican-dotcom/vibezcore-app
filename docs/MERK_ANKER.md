@@ -123,3 +123,6 @@ en mag niet verzonnen worden door een chat:
 - Bracelet-etalage / marketingverhaal
 - Definitieve modus-namen
 - Wetenschaps-/marketingclaims (toestand-taal, geen hersengolf-claims)
+
+
+> GEWIJZIGD 11 december 2026 (operator): het woordmerk heeft nu de FIJNE V als eerste letter (zelfde V als het merkteken/app-icoon), niet meer de volle V. Bron: de vijf master-PNG's in OneDrive `3 GEDEELD (app + website)\Logo`. Geldt voor app, website, lockscreen en nieuw materiaal.
