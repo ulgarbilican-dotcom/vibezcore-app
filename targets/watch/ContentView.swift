@@ -154,7 +154,7 @@ private struct StateSessionScreen: View {
       /* Eén ring per hartslag, 80 ms na de lub (waar de kloppende schijf op
          zijn grootst is), zoals de Galaxy Watch. */
       /* 1 nov 2026: de tik komt nu hapticLeadSec vóór de slag (StateSessionController); de ring blijft op de slag zelf. */
-      if strong { pulses.append(RingPulse(start: now.addingTimeInterval(0.08 + StateSessionController.stateHapticLeadSec))) }
+      if strong { pulses.append(RingPulse(start: now.addingTimeInterval(StateSessionController.stateHapticLeadSec))) }
     }
   }
 }
@@ -320,7 +320,7 @@ private struct StateRingCanvas: View {
          90 ms op volle sterkte en dan uitdoven (= SessionRingView). */
       for p in pulses {
         let el = date.timeIntervalSince(p.start) * 1000
-        let dur = min(2200, max(500, cycleMs * 1.2))
+        let dur = min(1300, max(450, cycleMs * 0.8)) // zelfde duur als de iPhone
         guard el >= 0, el < dur else { continue }
         let k = el / dur
         let ease = 1 - (1 - k) * (1 - k) * (1 - k)
@@ -328,7 +328,7 @@ private struct StateRingCanvas: View {
         /* zoals HapticPulseRings op de telefoon: uitdijen tot 1,26× en uitdoven
            (operator: "het moet een buitenwaartse puls geven") */
         let alpha = el < 90 ? 0.6 * (el / 90) : 0.6 * (1 - q) * (1 - q)
-        let rr = baseR * CGFloat(1.02 + 0.24 * ease)
+        let rr = baseR * CGFloat(1.0 + 0.45 * ease)
         let rect = CGRect(x: c.x - rr, y: c.y - rr, width: 2 * rr, height: 2 * rr)
         context.stroke(Path(ellipseIn: rect), with: .color(tint.opacity(alpha)), lineWidth: 2.5)
       }
