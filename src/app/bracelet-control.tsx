@@ -74,6 +74,8 @@ import {
   subscribeHapticPulse,
   isWatchPlayingRhythm,
   prepareWatchForSession,
+  isWatchPreparing,
+  subscribeWatchPreparing,
   setWatchHapticsEnabled,
   wakeWatchForStateControl,
   setWatchLinkWarm,
@@ -129,7 +131,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Circle, ClipPath, Defs, G, LinearGradient as SvgLinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { BlurView } from 'expo-blur';
 import { Redirect, Stack, router, useFocusEffect, useLocalSearchParams, usePathname } from 'expo-router';
-import {
+import { useSyncExternalStore,
   createContext,
   useCallback,
   useContext,
@@ -220,7 +222,6 @@ import { isLightColor } from '@/utils/color';
 import { useSubscription } from '@/hooks/useSubscription';
 import PremiumPaywallModal from '@/components/PremiumPaywallModal';
 import { maybeShowWatchSetupTip } from '@/utils/watch-setup-tip';
-import { showVibezAlert } from '@/components/VibezAlert';
 import {
   useBraceletOwner,
   useDevBraceletActivated,
@@ -3399,7 +3400,6 @@ type ActiveSessionScreenProps = {
   onResume: () => Promise<void>;
   onPause: () => Promise<void>;
   busy: boolean;
-  connectingWatch: boolean;
   setEndedLocally: Dispatch<SetStateAction<boolean>>;
   onStop: () => Promise<void>;
   /** Inline in de tab: terug naar het State Control-intro. */
@@ -3430,12 +3430,12 @@ function ActiveSessionScreen({
   onResume,
   onPause,
   busy,
-  connectingWatch,
   setEndedLocally,
   onStop,
   onMinimize,
 }: ActiveSessionScreenProps) {
   const [avOpen, setAvOpen] = useState(false);
+  const connectingWatch = useSyncExternalStore(subscribeWatchPreparing, isWatchPreparing);
   /* Klaargezet, nog nooit op Play gedrukt (31 okt 2026). */
   const unplayed = isPaused && isBraceletSessionUnplayed();
   const sessionLibraryPlaying = useLibraryPlaying();
@@ -3812,10 +3812,10 @@ function ActiveSessionScreen({
             style={({ pressed }) => [
               s.pauseMain,
               pressed && { transform: [{ scale: 0.95 }] },
-              busy && s.btnDisabled,
+              (busy || connectingWatch) && s.btnDisabled,
             ]}
             onPress={isPaused ? onResume : onPause}
-            disabled={busy}
+            disabled={busy || connectingWatch}
             accessibilityLabel={isPaused ? 'Resume session' : 'Pause session'}
           >
             <BlurView
@@ -3833,7 +3833,7 @@ function ActiveSessionScreen({
               locations={[0, 0.5, 1]}
               style={StyleSheet.absoluteFill}
             />
-            {busy ? (
+            {busy || connectingWatch ? (
               <ActivityIndicator color="#ffffff" />
             ) : isPaused ? (
               <Play size={24} color="#ffffff" strokeWidth={2.2} />
@@ -5348,7 +5348,6 @@ function BraceletControlScreen({
       : null,
   );
   const [busy, setBusy] = useState(false);
-  const [connectingWatch, setConnectingWatch] = useState(false);
   /* 12 dec 2026: Apple's toestemmingsvraag voor het horloge hier, niet midden in de eerste start. */
   useEffect(() => {
     if (Platform.OS === 'ios') void maybeShowWatchSetupTip();
@@ -6153,23 +6152,15 @@ function BraceletControlScreen({
     try {
       /* Re-anchor (iter 9bf): (now - startedAt) = elapsed bij pauze. */
       /* 12 dec 2026: bij de eerste Play eerst wachten tot de Apple Watch klaar is, dan pas beginnen beide. */
-      let watch: 'ready' | 'alone' | 'none' = 'none';
       if (Platform.OS === 'ios' && isBraceletSessionUnplayed()) {
-        setConnectingWatch(true);
-        watch = await prepareWatchForSession();
-        setConnectingWatch(false);
+        await prepareWatchForSession();
+        /* Intussen gesloten of beëindigd: niets meer starten. */
+        if (!isBraceletSessionMonitorActive()) return;
       }
       sessionStartedAtRef.current = Date.now() - exactElapsedMs;
       pausedAtElapsedMsRef.current = 0;
       setPausedAt(null);
       resumeBraceletSessionMonitor();
-      if (watch === 'alone') {
-        void showVibezAlert({
-          title: 'Watch not connected',
-          message: 'Your watch did not answer. This session runs on your iPhone only.',
-          buttons: [{ text: 'OK', style: 'primary' }],
-        });
-      }
       await bleBestEffort(async () => {
         await bracelet.sendCommand({ mode: runMode, duration: resumeDuration, command: BleCommand.Start });
         setStatus(await bracelet.requestStatus());
@@ -6568,7 +6559,6 @@ function BraceletControlScreen({
           onResume={onResume}
           onPause={onPause}
           busy={busy}
-          connectingWatch={connectingWatch}
           setEndedLocally={setEndedLocally}
           onStop={onStop}
         />

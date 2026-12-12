@@ -1037,18 +1037,45 @@ export function watchStateParams(mode: BraceletMode) {
 const WATCH_PREPARE_TIMEOUT_SEC = 8;
 let watchSkipped = false;
 let watchLeadPending = false;
+/* Voor het sessiescherm: "Connecting your watch", Play even uit. */
+let watchPreparing = false;
+const preparingListeners = new Set<() => void>();
+function setWatchPreparing(on: boolean): void {
+  watchPreparing = on;
+  preparingListeners.forEach((l) => l());
+}
+export function isWatchPreparing(): boolean {
+  return watchPreparing;
+}
+export function subscribeWatchPreparing(listener: () => void): () => void {
+  preparingListeners.add(listener);
+  return () => {
+    preparingListeners.delete(listener);
+  };
+}
 export async function prepareWatchForSession(): Promise<'ready' | 'alone' | 'none'> {
   watchSkipped = false;
   watchLeadPending = false;
   if (Platform.OS !== 'ios' || !getSetting('watchHaptics')) return 'none';
   if ((await getAppleWatchStatus()).status !== 'ready') return 'none';
-  const result = await prepareAppleWatch(WATCH_PREPARE_TIMEOUT_SEC);
+  setWatchPreparing(true);
+  const result = await prepareAppleWatch(WATCH_PREPARE_TIMEOUT_SEC).finally(() => setWatchPreparing(false));
   if (result === 'ready') {
     watchLeadPending = true;
     return 'ready';
   }
   if (result === 'timeout') {
     watchSkipped = true;
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      void (require('@/components/VibezAlert') as typeof import('@/components/VibezAlert')).showVibezAlert({
+        title: 'Watch not connected',
+        message: 'Your watch did not answer. This session runs on your iPhone only.',
+        buttons: [{ text: 'OK', style: 'primary' }],
+      });
+    } catch {
+      /* een melding mag de sessie nooit tegenhouden */
+    }
     return 'alone';
   }
   return 'none';

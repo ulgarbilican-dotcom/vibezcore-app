@@ -936,18 +936,21 @@ export async function startStateControlNow(
      hier — de telefoon/het horloge bewaakt zelf het einde. */
   const min = opts.quick ? 3 : meta.minMinutes;
   const dur = Math.max(min, Math.min(meta.maxMinutes, Math.round(minutes)));
-  /* 12 dec 2026: een sessie die meteen loopt, wacht eerst tot de Apple Watch klaar is. */
-  if (opts.quick) {
-    await prepareWatchForSession();
-    if (state) return false;
-  }
   startBraceletSessionMonitor({ mode, totalSec: dur * 60 });
   /* Operator, 10 okt 2026 ("vanuit plan ook zelf op play"): zoals "Start" op
      Session Control (27 sept) landt een sessie uit het plan of een
      herinnering GEPAUZEERD op het sessiescherm — de gebruiker drukt zelf op
      play. Enkel Quick Chill/Boost ("starts right away") lopen meteen. */
-  const startPaused = !opts.quick;
+  /* 12 dec 2026: op de iPhone wacht ook een snelle sessie eerst tot de Apple Watch klaar is — ze staat even op pauze en start dan zelf. */
+  const waitForWatch = !!opts.quick && Platform.OS === 'ios';
+  const startPaused = !opts.quick || waitForWatch;
   if (startPaused) pauseBraceletSessionMonitor();
+  if (waitForWatch) {
+    const startedIso = state!.startedAtIso;
+    void prepareWatchForSession().then(() => {
+      if (state && state.startedAtIso === startedIso && state.paused && state.played === false) void remoteResume();
+    });
+  }
   try {
     const b = getBracelet();
     if (b.getConnectionState() !== 'connected') await b.connect();
