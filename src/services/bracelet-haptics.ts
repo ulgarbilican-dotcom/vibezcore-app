@@ -1095,6 +1095,37 @@ function phoneTakesRhythmBack(): void {
   if (!watchHasRhythm || !session || session.pausedAt !== null || !lastClock) return;
   watchHasRhythm = false;
   restartPhoneAtClock();
+  rejoinWatch();
+}
+
+/** Zolang het horloge niet bevestigt: om de 15 s de lopende sessie opnieuw
+ *  sturen. Is het terug bereikbaar (of was zijn app gestopt), dan pikt het in
+ *  op hetzelfde rooster — relayToWatch stuurt altijd het bestaande anker
+ *  (12 dec 2026, operator: "je moet kunnen opvangen wanneer terug connected"). */
+const WATCH_REJOIN_EVERY_MS = 15_000;
+let rejoinTimer: ReturnType<typeof setInterval> | null = null;
+function stopRejoinWatch(): void {
+  if (rejoinTimer) clearInterval(rejoinTimer);
+  rejoinTimer = null;
+}
+function rejoinWatch(): void {
+  stopRejoinWatch();
+  const sess = session;
+  rejoinTimer = setInterval(() => {
+    if (watchHasRhythm || !session || session !== sess || !lastClock) return stopRejoinWatch();
+    if (session.pausedAt !== null || !getSetting('watchHaptics')) return;
+    const clock = lastClock;
+    const passed = (Date.now() - clock.at) / 1000;
+    const remainingSec = Math.max(0, clock.remainingSec - passed);
+    if (remainingSec <= 5) return stopRejoinWatch();
+    relayToWatch(
+      clock.mode,
+      Math.max(0, clock.elapsedSec + passed - session.curveZeroSec),
+      remainingSec,
+      session.restingBpm,
+      session.startBpm,
+    );
+  }, WATCH_REJOIN_EVERY_MS);
 }
 
 /** De telefoon speelt het ritme verder vanaf de huidige plek, met of zonder
