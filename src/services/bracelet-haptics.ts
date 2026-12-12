@@ -877,6 +877,12 @@ export function playModeSessionHaptic(mode: BraceletMode, elapsedSec: number, re
   endIosPreviewKeepers();
   previewRun = null;
   const now = Date.now();
+  /* 12 dec 2026 (operator: "dat moet gewoon consistent zijn"): één rooster per
+     sessie. Loopt dezelfde sessie al (sterkte gewijzigd, scherm terug …), dan
+     telt niets opnieuw: telefoon en horloge gaan verder op dat rooster. Enkel
+     een start of een hervatting na pauze legt een nieuw startmoment vast. */
+  const continuing =
+    !!session && session.mode === mode && session.pausedAt === null && elapsedSec >= session.curveZeroSec;
   if (!session || session.mode !== mode || elapsedSec < session.curveZeroSec) {
     session = {
       mode,
@@ -901,20 +907,27 @@ export function playModeSessionHaptic(mode: BraceletMode, elapsedSec: number, re
      altijd iets, ook als er geen horloge-app is. */
   watchHasRhythm = false;
   stopWatchdog();
+  const timing = { holdSec: SESSION_HOLD_SECONDS, rampSec: SPECS[mode].rampSec };
+  const grid = continuing ? nextBeatOnGrid(resolveSpec(mode, session.restingBpm, session.startBpm), timing) : null;
+  /* Op het rooster begint het afspelen bij de eerstvolgende slag, iets later dan "nu". */
+  const lead = grid ? (grid.beatWall - now) / 1000 : 0;
+  const offset = grid ? grid.beatCurve : Math.max(0, elapsedSec - session.curveZeroSec);
   play(
     mode,
-    { holdSec: SESSION_HOLD_SECONDS, rampSec: SPECS[mode].rampSec },
-    Math.max(0, elapsedSec - session.curveZeroSec),
-    remainingSec > 0 ? remainingSec : undefined,
-    { elapsedSec, totalSec: elapsedSec + remainingSec },
+    timing,
+    offset,
+    remainingSec > 0 ? Math.max(1, remainingSec - lead) : undefined,
+    { elapsedSec: elapsedSec + lead, totalSec: elapsedSec + remainingSec },
     /* 2 nov 2026: "Phone haptics" uit = de telefoon trilt niet (geluid en horloge lopen door). */
     !getPhoneHapticsNow(),
     session.restingBpm,
     session.startBpm,
+    undefined,
+    grid ? { wallMs: grid.beatWall } : undefined,
   );
   relayToWatch(
     mode,
-    Math.max(0, elapsedSec - session.curveZeroSec),
+    offset,
     remainingSec,
     session.restingBpm,
     session.startBpm,
