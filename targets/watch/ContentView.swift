@@ -151,9 +151,10 @@ private struct StateSessionScreen: View {
     .onReceive(state.beats) { strong in
       let now = Date()
       pulses.removeAll { now.timeIntervalSince($0.start) > 3 }
-      /* 12 dec 2026 (operator: ring op de Apple Watch leek sneller dan op de iPhone): één drukgolf per hartslag, OP de slag, zoals
-         PressureWaves op de iPhone. state.beats komt stateHapticLeadSec vóór de slag (de tik), de golf start op de slag zelf. */
-      if strong { pulses.append(RingPulse(start: now.addingTimeInterval(StateSessionController.stateHapticLeadSec))) }
+      /* Eén ring per hartslag, 80 ms na de lub (waar de kloppende schijf op
+         zijn grootst is), zoals de Galaxy Watch. */
+      /* 1 nov 2026: de tik komt nu hapticLeadSec vóór de slag (StateSessionController); de ring blijft op de slag zelf. */
+      if strong { pulses.append(RingPulse(start: now.addingTimeInterval(0.08 + StateSessionController.stateHapticLeadSec))) }
     }
   }
 }
@@ -296,23 +297,6 @@ private struct StateRingCanvas: View {
       let disc = CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r)
       let d = 2 * r
 
-      /* Drukgolf = PressureWaves op de iPhone (HapticPulseRings.tsx): duur 0,8 slag (450-1300 ms), ease-out cubic van de rand (1,0×) tot
-         1,45×, doorzichtigheid 0,8 × (1 − voortgang)², kern met zwakke halo, ÉÉN golf tegelijk. Vóór de schijf getekend: hij vertrekt
-         van achter de cirkelrand. */
-      if let p = pulses.last(where: { date >= $0.start }) {
-        let el = date.timeIntervalSince(p.start) * 1000
-        let dur = min(1300, max(450, cycleMs * 0.8))
-        if el < dur {
-          let k = el / dur
-          let progress = 1 - (1 - k) * (1 - k) * (1 - k)
-          let alpha = 0.8 * (1 - progress) * (1 - progress)
-          let rr = baseR * CGFloat(1.0 + 0.45 * progress)
-          let ring = Path(ellipseIn: CGRect(x: c.x - rr, y: c.y - rr, width: 2 * rr, height: 2 * rr))
-          context.stroke(ring, with: .color(tint.opacity(alpha * 0.22)), lineWidth: 7)
-          context.stroke(ring, with: .color(tint.opacity(alpha)), lineWidth: 2.5)
-        }
-      }
-
       context.fill(Path(ellipseIn: disc), with: .color(Color(white: 0.04)))
 
       if !ambient {
@@ -331,6 +315,23 @@ private struct StateRingCanvas: View {
       }
 
       context.stroke(Path(ellipseIn: disc), with: .color(tint.opacity(ambient ? 0.45 : 1)), lineWidth: 2)
+
+      /* Ring per hartslag: duur = 1,5 slag (0,5–2,6 s), ease-out cubic, in
+         90 ms op volle sterkte en dan uitdoven (= SessionRingView). */
+      for p in pulses {
+        let el = date.timeIntervalSince(p.start) * 1000
+        let dur = min(2200, max(500, cycleMs * 1.2))
+        guard el >= 0, el < dur else { continue }
+        let k = el / dur
+        let ease = 1 - (1 - k) * (1 - k) * (1 - k)
+        let q = (el - 90) / (dur - 90)
+        /* zoals HapticPulseRings op de telefoon: uitdijen tot 1,26× en uitdoven
+           (operator: "het moet een buitenwaartse puls geven") */
+        let alpha = el < 90 ? 0.6 * (el / 90) : 0.6 * (1 - q) * (1 - q)
+        let rr = baseR * CGFloat(1.02 + 0.24 * ease)
+        let rect = CGRect(x: c.x - rr, y: c.y - rr, width: 2 * rr, height: 2 * rr)
+        context.stroke(Path(ellipseIn: rect), with: .color(tint.opacity(alpha)), lineWidth: 2.5)
+      }
     }
   }
 
