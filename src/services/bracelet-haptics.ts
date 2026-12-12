@@ -79,6 +79,8 @@ import {
 } from '../../modules/wear-breath';
 import {
   onStateAck as onAppleStateAck,
+  getAppleWatchStatus,
+  prepareAppleWatch,
   pauseStateSessionOnWatch as pauseAppleState,
   sendStateSessionToWatch as sendAppleState,
   stopStateSessionOnWatch as stopAppleState,
@@ -619,7 +621,9 @@ function playIos(
   /* Audio-voorrang (19 okt 2026): speelt de Audio Library, dan geen
      hartslaggeluid — haptiek en beeld lopen gewoon. */
   const withSound = !!clock && getStateHear() && heartbeatSoundAllowed() && !isLibraryPlaying();
-  const firstAt = anchorWallMs ?? Date.now() + IOS_FIRST_BEAT_MS;
+  /* Is het horloge klaargezet, dan ligt de eerste slag ruim genoeg vooruit om het bericht op tijd te laten aankomen. */
+  const firstAt = anchorWallMs ?? Date.now() + (watchLeadPending ? WATCH_START_LEAD_MS : IOS_FIRST_BEAT_MS);
+  watchLeadPending = false;
   lastAnchorWallMs = firstAt;
   lastAnchorCurveSec = offsetSec;
   const lub = tapFor(strengthStyle(spec.lubStyle));
@@ -1028,6 +1032,28 @@ export function watchStateParams(mode: BraceletMode) {
   };
 }
 
+/* 12 dec 2026 (operator: een nieuwe gebruiker die de eerste keer een haperend horloge ziet, haakt af): vóór de sessie eerst wachten tot de
+   Apple Watch klaar is. Antwoordt hij niet, dan speelt deze sessie enkel op de iPhone — het horloge stapt niet halverwege in. */
+const WATCH_PREPARE_TIMEOUT_SEC = 8;
+let watchSkipped = false;
+let watchLeadPending = false;
+export async function prepareWatchForSession(): Promise<'ready' | 'alone' | 'none'> {
+  watchSkipped = false;
+  watchLeadPending = false;
+  if (Platform.OS !== 'ios' || !getSetting('watchHaptics')) return 'none';
+  if ((await getAppleWatchStatus()).status !== 'ready') return 'none';
+  const result = await prepareAppleWatch(WATCH_PREPARE_TIMEOUT_SEC);
+  if (result === 'ready') {
+    watchLeadPending = true;
+    return 'ready';
+  }
+  if (result === 'timeout') {
+    watchSkipped = true;
+    return 'alone';
+  }
+  return 'none';
+}
+
 function relayToWatch(
   mode: BraceletMode,
   curveOffsetSec: number,
@@ -1038,7 +1064,7 @@ function relayToWatch(
   if (remainingSec <= 0) return;
   /* "Smartwatch" uit in Audio & Haptics (14 okt 2026): niets naar het
      horloge — de telefoon blijft zelf trillen. */
-  if (!getSetting('watchHaptics')) return;
+  if (!getSetting('watchHaptics') || watchSkipped) return;
   const spec = resolveSpec(mode, restingBpm, startBpm);
   const meta = getModeMeta(mode);
   /* = het moment dat slag 0 van deze curve op de telefoon voelbaar is.
@@ -1527,6 +1553,7 @@ export function releaseSessionHapticAtNaturalEnd(): void {
   clearPending();
   session = null;
   sessionEndsAt = null;
+  watchSkipped = false;
 }
 
 /** Stopt alles en vergeet een eventuele gepauzeerde sessie. Bij een
@@ -1557,6 +1584,7 @@ export function stopModePreviewHaptic(): void {
   previewOnWatch = false;
   watchHasRhythm = false;
   stopWatchdog();
+  if (session) watchSkipped = false;
   lastClock = null;
   /* Bij een natuurlijk einde speelt de service het eind-signaal uit en
      stopt dan zelf. */

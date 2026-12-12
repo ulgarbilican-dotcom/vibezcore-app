@@ -73,6 +73,7 @@ import {
   stopModePreviewHaptic,
   subscribeHapticPulse,
   isWatchPlayingRhythm,
+  prepareWatchForSession,
   setWatchHapticsEnabled,
   wakeWatchForStateControl,
   setWatchLinkWarm,
@@ -219,6 +220,7 @@ import { isLightColor } from '@/utils/color';
 import { useSubscription } from '@/hooks/useSubscription';
 import PremiumPaywallModal from '@/components/PremiumPaywallModal';
 import { maybeShowWatchSetupTip } from '@/utils/watch-setup-tip';
+import { showVibezAlert } from '@/components/VibezAlert';
 import {
   useBraceletOwner,
   useDevBraceletActivated,
@@ -3397,6 +3399,7 @@ type ActiveSessionScreenProps = {
   onResume: () => Promise<void>;
   onPause: () => Promise<void>;
   busy: boolean;
+  connectingWatch: boolean;
   setEndedLocally: Dispatch<SetStateAction<boolean>>;
   onStop: () => Promise<void>;
   /** Inline in de tab: terug naar het State Control-intro. */
@@ -3427,6 +3430,7 @@ function ActiveSessionScreen({
   onResume,
   onPause,
   busy,
+  connectingWatch,
   setEndedLocally,
   onStop,
   onMinimize,
@@ -3875,8 +3879,10 @@ function ActiveSessionScreen({
           {/* iPhone trilt enkel zolang de app in beeld is (Apple staat geen
               haptiek op de achtergrond toe). Eerlijk zeggen, tenzij een
               Apple Watch het ritme al overneemt (6 okt 2026). */}
-          {Platform.OS === 'ios' && !isWatchPlayingRhythm() && (
-            <IosRhythmNote />
+          {connectingWatch ? (
+            <Text style={s.iosKeepOpen}>Connecting your watch</Text>
+          ) : (
+            Platform.OS === 'ios' && !isWatchPlayingRhythm() && <IosRhythmNote />
           )}
         </View>
 
@@ -5342,6 +5348,11 @@ function BraceletControlScreen({
       : null,
   );
   const [busy, setBusy] = useState(false);
+  const [connectingWatch, setConnectingWatch] = useState(false);
+  /* 12 dec 2026: Apple's toestemmingsvraag voor het horloge hier, niet midden in de eerste start. */
+  useEffect(() => {
+    if (Platform.OS === 'ios') void maybeShowWatchSetupTip();
+  }, []);
   /* Iter v149 v4 (2026-06-25): voice-cues toggle direct op de active-
      session view zodat user 'm ter plekke kan dimmen (operator-feedback:
      'in het blok heel duidelijk' — niet verstopt in Settings). Sync via
@@ -6141,10 +6152,24 @@ function BraceletControlScreen({
     setEndedLocally(false);
     try {
       /* Re-anchor (iter 9bf): (now - startedAt) = elapsed bij pauze. */
+      /* 12 dec 2026: bij de eerste Play eerst wachten tot de Apple Watch klaar is, dan pas beginnen beide. */
+      let watch: 'ready' | 'alone' | 'none' = 'none';
+      if (Platform.OS === 'ios' && isBraceletSessionUnplayed()) {
+        setConnectingWatch(true);
+        watch = await prepareWatchForSession();
+        setConnectingWatch(false);
+      }
       sessionStartedAtRef.current = Date.now() - exactElapsedMs;
       pausedAtElapsedMsRef.current = 0;
       setPausedAt(null);
       resumeBraceletSessionMonitor();
+      if (watch === 'alone') {
+        void showVibezAlert({
+          title: 'Watch not connected',
+          message: 'Your watch did not answer. This session runs on your iPhone only.',
+          buttons: [{ text: 'OK', style: 'primary' }],
+        });
+      }
       await bleBestEffort(async () => {
         await bracelet.sendCommand({ mode: runMode, duration: resumeDuration, command: BleCommand.Start });
         setStatus(await bracelet.requestStatus());
@@ -6543,6 +6568,7 @@ function BraceletControlScreen({
           onResume={onResume}
           onPause={onPause}
           busy={busy}
+          connectingWatch={connectingWatch}
           setEndedLocally={setEndedLocally}
           onStop={onStop}
         />

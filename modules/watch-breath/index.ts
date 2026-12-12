@@ -89,6 +89,7 @@ type WatchBreathNativeModule = {
   watchStatus?(): Promise<{ status: 'none' | 'noApp' | 'ready'; name: string; diag?: string }>;
   syncCatalog?(json: string): void;
   workoutPermission?(): Promise<string>;
+  prepareWatch?(timeoutSec: number): Promise<string>;
   requestWorkoutPermission?(): Promise<string>;
   addListener(eventName: 'onWatchAction', listener: (event: WatchAction) => void): Subscription;
   addListener(eventName: 'onStateAck', listener: () => void): Subscription;
@@ -130,6 +131,15 @@ export async function getAppleWatchStatus(): Promise<{ status: 'none' | 'noApp' 
     return (await native?.watchStatus?.()) ?? { status: 'none', name: '' };
   } catch {
     return { status: 'none', name: '' };
+  }
+}
+
+/** 12 dec 2026: de Apple Watch-app openen en wachten tot ze "klaar" zegt (klok gemeten). "none" = geen horloge (of oudere build). */
+export async function prepareAppleWatch(timeoutSec: number): Promise<'ready' | 'timeout' | 'none'> {
+  try {
+    return ((await native?.prepareWatch?.(timeoutSec)) as 'ready' | 'timeout' | 'none') ?? 'none';
+  } catch {
+    return 'none';
   }
 }
 

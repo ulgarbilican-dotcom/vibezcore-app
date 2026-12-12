@@ -171,6 +171,35 @@ final class PhoneConnector: NSObject, WCSessionDelegate {
     route(message)
   }
 
+  /* 12 dec 2026 — "ben je klaar?" vóór een State Control-sessie: eerst de klok meten, dan pas ja zeggen. Zo begint de iPhone pas als het
+     horloge wakker is en de klokken vergeleken zijn. */
+  func session(
+    _ session: WCSession,
+    didReceiveMessage message: [String: Any],
+    replyHandler: @escaping ([String: Any]) -> Void
+  ) {
+    guard (message["type"] as? String) == "prepare" else {
+      replyHandler([:])
+      route(message)
+      return
+    }
+    DispatchQueue.main.async {
+      self.lastReceived = "prepare"
+      self.replyWhenClockMeasured(tries: 20, replyHandler: replyHandler)
+    }
+  }
+
+  private func replyWhenClockMeasured(tries: Int, replyHandler: @escaping ([String: Any]) -> Void) {
+    if tries <= 0 || Date().timeIntervalSince1970 - clockMeasuredAt() < 120 {
+      replyHandler(["ready": true])
+      return
+    }
+    measureClock()
+    DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+      self.replyWhenClockMeasured(tries: tries - 1, replyHandler: replyHandler)
+    }
+  }
+
   func session(_ session: WCSession, didReceiveApplicationContext applicationContext: [String: Any]) {
     route(applicationContext)
   }

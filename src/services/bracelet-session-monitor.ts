@@ -58,6 +58,7 @@ import {
   isNativeSessionAlive,
   pauseModeSessionHaptic,
   playModeSessionHaptic,
+  prepareWatchForSession,
   releaseSessionHapticAtNaturalEnd,
   stopModePreviewHaptic,
 } from './bracelet-haptics';
@@ -935,6 +936,11 @@ export async function startStateControlNow(
      hier — de telefoon/het horloge bewaakt zelf het einde. */
   const min = opts.quick ? 3 : meta.minMinutes;
   const dur = Math.max(min, Math.min(meta.maxMinutes, Math.round(minutes)));
+  /* 12 dec 2026: een sessie die meteen loopt, wacht eerst tot de Apple Watch klaar is. */
+  if (opts.quick) {
+    await prepareWatchForSession();
+    if (state) return false;
+  }
   startBraceletSessionMonitor({ mode, totalSec: dur * 60 });
   /* Operator, 10 okt 2026 ("vanuit plan ook zelf op play"): zoals "Start" op
      Session Control (27 sept) landt een sessie uit het plan of een
