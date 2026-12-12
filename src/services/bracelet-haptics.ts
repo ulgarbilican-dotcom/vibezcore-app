@@ -1089,46 +1089,21 @@ function phoneTakesRhythmBack(): void {
 function restartPhoneAtClock(): void {
   if (!session || session.pausedAt !== null || !lastClock) return;
   const clock = lastClock;
-  const sess = session;
-  const timing = { holdSec: SESSION_HOLD_SECONDS, rampSec: SPECS[clock.mode].rampSec };
-  /* 12 dec 2026 (operator: "bij minuut 24 niet meer synchroon"): de herstart
-     begon op "nu" i.p.v. op het rooster dat het horloge speelt — het horloge
-     wist daar niets van, dus bleven ze de rest van de sessie uit elkaar.
-     Nu altijd op de eerstvolgende slag van hetzelfde rooster. */
-  const grid = nextBeatOnGrid(resolveSpec(clock.mode, sess.restingBpm, sess.startBpm), timing);
-  const passed = ((grid ? grid.beatWall : Date.now()) - clock.at) / 1000;
+  const passed = (Date.now() - clock.at) / 1000;
   const elapsedSec = clock.elapsedSec + passed;
   const remainingSec = Math.max(0, clock.remainingSec - passed);
   if (remainingSec <= 1) return;
   play(
     clock.mode,
-    timing,
-    grid ? grid.beatCurve : Math.max(0, elapsedSec - sess.curveZeroSec),
+    { holdSec: SESSION_HOLD_SECONDS, rampSec: SPECS[clock.mode].rampSec },
+    Math.max(0, elapsedSec - session.curveZeroSec),
     remainingSec,
     { elapsedSec, totalSec: elapsedSec + remainingSec },
     !getPhoneHapticsNow(),
-    sess.restingBpm,
-    sess.startBpm,
-    undefined,
-    grid ? { wallMs: grid.beatWall } : undefined,
+    session.restingBpm,
+    session.startBpm,
   );
-}
-
-/** De eerstvolgende slag op het rooster van het laatste anker (= wat het
- *  horloge speelt), ver genoeg vooruit voor de motor om hem in te plannen.
- *  null = er is geen anker (pad zonder native motor). */
-function nextBeatOnGrid(spec: ResolvedSpec, timing: Timing): { beatCurve: number; beatWall: number } | null {
-  if (lastAnchorWallMs <= 0) return null;
-  const lead = (Platform.OS === 'ios' ? IOS_FIRST_BEAT_MS : NATIVE_START_LEAD_MS) + 50;
-  let beatCurve = lastAnchorCurveSec;
-  let beatWall = lastAnchorWallMs;
-  const earliest = Date.now() + lead;
-  while (beatWall < earliest) {
-    const { cycleMs } = beatAt(spec, beatCurve, timing);
-    beatCurve += cycleMs / 1000;
-    beatWall += cycleMs;
-  }
-  return { beatCurve, beatWall };
+  lastClock = { mode: clock.mode, elapsedSec, remainingSec, at: Date.now() };
 }
 
 /** `watchdog`: beide horloges herhalen hun bevestiging elke 10 s (Apple
@@ -1183,9 +1158,17 @@ function onWatchTookOver(watchdogOn = false): void {
   const sess = session;
   const timing = { holdSec: SESSION_HOLD_SECONDS, rampSec: SPECS[clock.mode].rampSec };
   const spec = resolveSpec(clock.mode, sess.restingBpm, sess.startBpm);
-  const grid = nextBeatOnGrid(spec, timing);
-  if (!grid) return;
-  const { beatCurve, beatWall } = grid;
+  /* De motor (Android-trildienst / iPhone-geluidsmotor) moet het patroon
+     op tijd krijgen: minstens zijn opstarttijd vóór de slag. */
+  const lead = (Platform.OS === 'ios' ? IOS_FIRST_BEAT_MS : NATIVE_START_LEAD_MS) + 50;
+  let beatCurve = lastAnchorCurveSec;
+  let beatWall = lastAnchorWallMs;
+  const earliest = Date.now() + lead;
+  while (beatWall < earliest) {
+    const { cycleMs } = beatAt(spec, beatCurve, timing);
+    beatCurve += cycleMs / 1000;
+    beatWall += cycleMs;
+  }
   const elapsedSec = clock.elapsedSec + (beatWall - clock.at) / 1000;
   const remainingSec = Math.max(0, clock.remainingSec - (beatWall - clock.at) / 1000);
   if (remainingSec <= 1) return;
