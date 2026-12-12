@@ -73,9 +73,6 @@ import {
   stopModePreviewHaptic,
   subscribeHapticPulse,
   isWatchPlayingRhythm,
-  prepareWatchForSession,
-  isWatchPreparing,
-  subscribeWatchPreparing,
   setWatchHapticsEnabled,
   wakeWatchForStateControl,
   setWatchLinkWarm,
@@ -131,7 +128,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Circle, ClipPath, Defs, G, LinearGradient as SvgLinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { BlurView } from 'expo-blur';
 import { Redirect, Stack, router, useFocusEffect, useLocalSearchParams, usePathname } from 'expo-router';
-import { useSyncExternalStore,
+import {
   createContext,
   useCallback,
   useContext,
@@ -3435,7 +3432,6 @@ function ActiveSessionScreen({
   onMinimize,
 }: ActiveSessionScreenProps) {
   const [avOpen, setAvOpen] = useState(false);
-  const connectingWatch = useSyncExternalStore(subscribeWatchPreparing, isWatchPreparing);
   /* Klaargezet, nog nooit op Play gedrukt (31 okt 2026). */
   const unplayed = isPaused && isBraceletSessionUnplayed();
   const sessionLibraryPlaying = useLibraryPlaying();
@@ -3812,10 +3808,10 @@ function ActiveSessionScreen({
             style={({ pressed }) => [
               s.pauseMain,
               pressed && { transform: [{ scale: 0.95 }] },
-              (busy || connectingWatch) && s.btnDisabled,
+              busy && s.btnDisabled,
             ]}
             onPress={isPaused ? onResume : onPause}
-            disabled={busy || connectingWatch}
+            disabled={busy}
             accessibilityLabel={isPaused ? 'Resume session' : 'Pause session'}
           >
             <BlurView
@@ -3833,7 +3829,7 @@ function ActiveSessionScreen({
               locations={[0, 0.5, 1]}
               style={StyleSheet.absoluteFill}
             />
-            {busy || connectingWatch ? (
+            {busy ? (
               <ActivityIndicator color="#ffffff" />
             ) : isPaused ? (
               <Play size={24} color="#ffffff" strokeWidth={2.2} />
@@ -3879,10 +3875,8 @@ function ActiveSessionScreen({
           {/* iPhone trilt enkel zolang de app in beeld is (Apple staat geen
               haptiek op de achtergrond toe). Eerlijk zeggen, tenzij een
               Apple Watch het ritme al overneemt (6 okt 2026). */}
-          {connectingWatch ? (
-            <Text style={s.iosKeepOpen}>Connecting your watch</Text>
-          ) : (
-            Platform.OS === 'ios' && !isWatchPlayingRhythm() && <IosRhythmNote />
+          {Platform.OS === 'ios' && !isWatchPlayingRhythm() && (
+            <IosRhythmNote />
           )}
         </View>
 
@@ -5348,10 +5342,6 @@ function BraceletControlScreen({
       : null,
   );
   const [busy, setBusy] = useState(false);
-  /* 12 dec 2026: Apple's toestemmingsvraag voor het horloge hier, niet midden in de eerste start. */
-  useEffect(() => {
-    if (Platform.OS === 'ios') void maybeShowWatchSetupTip();
-  }, []);
   /* Iter v149 v4 (2026-06-25): voice-cues toggle direct op de active-
      session view zodat user 'm ter plekke kan dimmen (operator-feedback:
      'in het blok heel duidelijk' — niet verstopt in Settings). Sync via
@@ -6151,12 +6141,6 @@ function BraceletControlScreen({
     setEndedLocally(false);
     try {
       /* Re-anchor (iter 9bf): (now - startedAt) = elapsed bij pauze. */
-      /* 12 dec 2026: bij de eerste Play eerst wachten tot de Apple Watch klaar is, dan pas beginnen beide. */
-      if (Platform.OS === 'ios' && isBraceletSessionUnplayed()) {
-        await prepareWatchForSession();
-        /* Intussen gesloten of beëindigd: niets meer starten. */
-        if (!isBraceletSessionMonitorActive()) return;
-      }
       sessionStartedAtRef.current = Date.now() - exactElapsedMs;
       pausedAtElapsedMsRef.current = 0;
       setPausedAt(null);

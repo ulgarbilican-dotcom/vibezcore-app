@@ -79,8 +79,6 @@ import {
 } from '../../modules/wear-breath';
 import {
   onStateAck as onAppleStateAck,
-  getAppleWatchStatus,
-  prepareAppleWatch,
   pauseStateSessionOnWatch as pauseAppleState,
   sendStateSessionToWatch as sendAppleState,
   stopStateSessionOnWatch as stopAppleState,
@@ -621,9 +619,7 @@ function playIos(
   /* Audio-voorrang (19 okt 2026): speelt de Audio Library, dan geen
      hartslaggeluid — haptiek en beeld lopen gewoon. */
   const withSound = !!clock && getStateHear() && heartbeatSoundAllowed() && !isLibraryPlaying();
-  /* Is het horloge klaargezet, dan ligt de eerste slag ruim genoeg vooruit om het bericht op tijd te laten aankomen. */
-  const firstAt = anchorWallMs ?? Date.now() + (watchLeadPending ? WATCH_START_LEAD_MS : IOS_FIRST_BEAT_MS);
-  watchLeadPending = false;
+  const firstAt = anchorWallMs ?? Date.now() + IOS_FIRST_BEAT_MS;
   lastAnchorWallMs = firstAt;
   lastAnchorCurveSec = offsetSec;
   const lub = tapFor(strengthStyle(spec.lubStyle));
@@ -881,12 +877,6 @@ export function playModeSessionHaptic(mode: BraceletMode, elapsedSec: number, re
   endIosPreviewKeepers();
   previewRun = null;
   const now = Date.now();
-  /* 12 dec 2026 (operator: "dat moet gewoon consistent zijn"): één rooster per
-     sessie. Loopt dezelfde sessie al (sterkte gewijzigd, scherm terug …), dan
-     telt niets opnieuw: telefoon en horloge gaan verder op dat rooster. Enkel
-     een start of een hervatting na pauze legt een nieuw startmoment vast. */
-  const continuing =
-    !!session && session.mode === mode && session.pausedAt === null && elapsedSec >= session.curveZeroSec;
   if (!session || session.mode !== mode || elapsedSec < session.curveZeroSec) {
     session = {
       mode,
@@ -911,27 +901,20 @@ export function playModeSessionHaptic(mode: BraceletMode, elapsedSec: number, re
      altijd iets, ook als er geen horloge-app is. */
   watchHasRhythm = false;
   stopWatchdog();
-  const timing = { holdSec: SESSION_HOLD_SECONDS, rampSec: SPECS[mode].rampSec };
-  const grid = continuing ? nextBeatOnGrid(resolveSpec(mode, session.restingBpm, session.startBpm), timing) : null;
-  /* Op het rooster begint het afspelen bij de eerstvolgende slag, iets later dan "nu". */
-  const lead = grid ? (grid.beatWall - now) / 1000 : 0;
-  const offset = grid ? grid.beatCurve : Math.max(0, elapsedSec - session.curveZeroSec);
   play(
     mode,
-    timing,
-    offset,
-    remainingSec > 0 ? Math.max(1, remainingSec - lead) : undefined,
-    { elapsedSec: elapsedSec + lead, totalSec: elapsedSec + remainingSec },
+    { holdSec: SESSION_HOLD_SECONDS, rampSec: SPECS[mode].rampSec },
+    Math.max(0, elapsedSec - session.curveZeroSec),
+    remainingSec > 0 ? remainingSec : undefined,
+    { elapsedSec, totalSec: elapsedSec + remainingSec },
     /* 2 nov 2026: "Phone haptics" uit = de telefoon trilt niet (geluid en horloge lopen door). */
     !getPhoneHapticsNow(),
     session.restingBpm,
     session.startBpm,
-    undefined,
-    grid ? { wallMs: grid.beatWall } : undefined,
   );
   relayToWatch(
     mode,
-    offset,
+    Math.max(0, elapsedSec - session.curveZeroSec),
     remainingSec,
     session.restingBpm,
     session.startBpm,
@@ -1032,55 +1015,6 @@ export function watchStateParams(mode: BraceletMode) {
   };
 }
 
-/* 12 dec 2026 (operator: een nieuwe gebruiker die de eerste keer een haperend horloge ziet, haakt af): vóór de sessie eerst wachten tot de
-   Apple Watch klaar is. Antwoordt hij niet, dan speelt deze sessie enkel op de iPhone — het horloge stapt niet halverwege in. */
-const WATCH_PREPARE_TIMEOUT_SEC = 8;
-let watchSkipped = false;
-let watchLeadPending = false;
-/* Voor het sessiescherm: "Connecting your watch", Play even uit. */
-let watchPreparing = false;
-const preparingListeners = new Set<() => void>();
-function setWatchPreparing(on: boolean): void {
-  watchPreparing = on;
-  preparingListeners.forEach((l) => l());
-}
-export function isWatchPreparing(): boolean {
-  return watchPreparing;
-}
-export function subscribeWatchPreparing(listener: () => void): () => void {
-  preparingListeners.add(listener);
-  return () => {
-    preparingListeners.delete(listener);
-  };
-}
-export async function prepareWatchForSession(): Promise<'ready' | 'alone' | 'none'> {
-  watchSkipped = false;
-  watchLeadPending = false;
-  if (Platform.OS !== 'ios' || !getSetting('watchHaptics')) return 'none';
-  if ((await getAppleWatchStatus()).status !== 'ready') return 'none';
-  setWatchPreparing(true);
-  const result = await prepareAppleWatch(WATCH_PREPARE_TIMEOUT_SEC).finally(() => setWatchPreparing(false));
-  if (result === 'ready') {
-    watchLeadPending = true;
-    return 'ready';
-  }
-  if (result === 'timeout') {
-    watchSkipped = true;
-    try {
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      void (require('@/components/VibezAlert') as typeof import('@/components/VibezAlert')).showVibezAlert({
-        title: 'Watch not connected',
-        message: 'Your watch did not answer. This session runs on your iPhone only.',
-        buttons: [{ text: 'OK', style: 'primary' }],
-      });
-    } catch {
-      /* een melding mag de sessie nooit tegenhouden */
-    }
-    return 'alone';
-  }
-  return 'none';
-}
-
 function relayToWatch(
   mode: BraceletMode,
   curveOffsetSec: number,
@@ -1091,7 +1025,7 @@ function relayToWatch(
   if (remainingSec <= 0) return;
   /* "Smartwatch" uit in Audio & Haptics (14 okt 2026): niets naar het
      horloge — de telefoon blijft zelf trillen. */
-  if (!getSetting('watchHaptics') || watchSkipped) return;
+  if (!getSetting('watchHaptics')) return;
   const spec = resolveSpec(mode, restingBpm, startBpm);
   const meta = getModeMeta(mode);
   /* = het moment dat slag 0 van deze curve op de telefoon voelbaar is.
@@ -1148,37 +1082,6 @@ function phoneTakesRhythmBack(): void {
   if (!watchHasRhythm || !session || session.pausedAt !== null || !lastClock) return;
   watchHasRhythm = false;
   restartPhoneAtClock();
-  rejoinWatch();
-}
-
-/** Zolang het horloge niet bevestigt: om de 15 s de lopende sessie opnieuw
- *  sturen. Is het terug bereikbaar (of was zijn app gestopt), dan pikt het in
- *  op hetzelfde rooster — relayToWatch stuurt altijd het bestaande anker
- *  (12 dec 2026, operator: "je moet kunnen opvangen wanneer terug connected"). */
-const WATCH_REJOIN_EVERY_MS = 15_000;
-let rejoinTimer: ReturnType<typeof setInterval> | null = null;
-function stopRejoinWatch(): void {
-  if (rejoinTimer) clearInterval(rejoinTimer);
-  rejoinTimer = null;
-}
-function rejoinWatch(): void {
-  stopRejoinWatch();
-  const sess = session;
-  rejoinTimer = setInterval(() => {
-    if (watchHasRhythm || !session || session !== sess || !lastClock) return stopRejoinWatch();
-    if (session.pausedAt !== null || !getSetting('watchHaptics')) return;
-    const clock = lastClock;
-    const passed = (Date.now() - clock.at) / 1000;
-    const remainingSec = Math.max(0, clock.remainingSec - passed);
-    if (remainingSec <= 5) return stopRejoinWatch();
-    relayToWatch(
-      clock.mode,
-      Math.max(0, clock.elapsedSec + passed - session.curveZeroSec),
-      remainingSec,
-      session.restingBpm,
-      session.startBpm,
-    );
-  }, WATCH_REJOIN_EVERY_MS);
 }
 
 /** De telefoon speelt het ritme verder vanaf de huidige plek, met of zonder
@@ -1186,46 +1089,21 @@ function rejoinWatch(): void {
 function restartPhoneAtClock(): void {
   if (!session || session.pausedAt !== null || !lastClock) return;
   const clock = lastClock;
-  const sess = session;
-  const timing = { holdSec: SESSION_HOLD_SECONDS, rampSec: SPECS[clock.mode].rampSec };
-  /* 12 dec 2026 (operator: "bij minuut 24 niet meer synchroon"): de herstart
-     begon op "nu" i.p.v. op het rooster dat het horloge speelt — het horloge
-     wist daar niets van, dus bleven ze de rest van de sessie uit elkaar.
-     Nu altijd op de eerstvolgende slag van hetzelfde rooster. */
-  const grid = nextBeatOnGrid(resolveSpec(clock.mode, sess.restingBpm, sess.startBpm), timing);
-  const passed = ((grid ? grid.beatWall : Date.now()) - clock.at) / 1000;
+  const passed = (Date.now() - clock.at) / 1000;
   const elapsedSec = clock.elapsedSec + passed;
   const remainingSec = Math.max(0, clock.remainingSec - passed);
   if (remainingSec <= 1) return;
   play(
     clock.mode,
-    timing,
-    grid ? grid.beatCurve : Math.max(0, elapsedSec - sess.curveZeroSec),
+    { holdSec: SESSION_HOLD_SECONDS, rampSec: SPECS[clock.mode].rampSec },
+    Math.max(0, elapsedSec - session.curveZeroSec),
     remainingSec,
     { elapsedSec, totalSec: elapsedSec + remainingSec },
     !getPhoneHapticsNow(),
-    sess.restingBpm,
-    sess.startBpm,
-    undefined,
-    grid ? { wallMs: grid.beatWall } : undefined,
+    session.restingBpm,
+    session.startBpm,
   );
-}
-
-/** De eerstvolgende slag op het rooster van het laatste anker (= wat het
- *  horloge speelt), ver genoeg vooruit voor de motor om hem in te plannen.
- *  null = er is geen anker (pad zonder native motor). */
-function nextBeatOnGrid(spec: ResolvedSpec, timing: Timing): { beatCurve: number; beatWall: number } | null {
-  if (lastAnchorWallMs <= 0) return null;
-  const lead = (Platform.OS === 'ios' ? IOS_FIRST_BEAT_MS : NATIVE_START_LEAD_MS) + 50;
-  let beatCurve = lastAnchorCurveSec;
-  let beatWall = lastAnchorWallMs;
-  const earliest = Date.now() + lead;
-  while (beatWall < earliest) {
-    const { cycleMs } = beatAt(spec, beatCurve, timing);
-    beatCurve += cycleMs / 1000;
-    beatWall += cycleMs;
-  }
-  return { beatCurve, beatWall };
+  lastClock = { mode: clock.mode, elapsedSec, remainingSec, at: Date.now() };
 }
 
 /** `watchdog`: beide horloges herhalen hun bevestiging elke 10 s (Apple
@@ -1280,9 +1158,17 @@ function onWatchTookOver(watchdogOn = false): void {
   const sess = session;
   const timing = { holdSec: SESSION_HOLD_SECONDS, rampSec: SPECS[clock.mode].rampSec };
   const spec = resolveSpec(clock.mode, sess.restingBpm, sess.startBpm);
-  const grid = nextBeatOnGrid(spec, timing);
-  if (!grid) return;
-  const { beatCurve, beatWall } = grid;
+  /* De motor (Android-trildienst / iPhone-geluidsmotor) moet het patroon
+     op tijd krijgen: minstens zijn opstarttijd vóór de slag. */
+  const lead = (Platform.OS === 'ios' ? IOS_FIRST_BEAT_MS : NATIVE_START_LEAD_MS) + 50;
+  let beatCurve = lastAnchorCurveSec;
+  let beatWall = lastAnchorWallMs;
+  const earliest = Date.now() + lead;
+  while (beatWall < earliest) {
+    const { cycleMs } = beatAt(spec, beatCurve, timing);
+    beatCurve += cycleMs / 1000;
+    beatWall += cycleMs;
+  }
   const elapsedSec = clock.elapsedSec + (beatWall - clock.at) / 1000;
   const remainingSec = Math.max(0, clock.remainingSec - (beatWall - clock.at) / 1000);
   if (remainingSec <= 1) return;
@@ -1580,7 +1466,6 @@ export function releaseSessionHapticAtNaturalEnd(): void {
   clearPending();
   session = null;
   sessionEndsAt = null;
-  watchSkipped = false;
 }
 
 /** Stopt alles en vergeet een eventuele gepauzeerde sessie. Bij een
@@ -1611,7 +1496,6 @@ export function stopModePreviewHaptic(): void {
   previewOnWatch = false;
   watchHasRhythm = false;
   stopWatchdog();
-  if (session) watchSkipped = false;
   lastClock = null;
   /* Bij een natuurlijk einde speelt de service het eind-signaal uit en
      stopt dan zelf. */

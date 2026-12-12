@@ -139,9 +139,6 @@ final class StateSessionController: ObservableObject {
   private var syncMessage: [String: Any]?
   private var syncStamp: Double = 0
   private var syncAheadUsed: Double = 0
-  /* 12 dec 2026 (operator: "eerste keer niet goed, tweede keer wel"): was er bij de start nog geen verse klokmeting, dan telt de eerste
-     meting die later lukt even streng als de controle na 3 s. Anders bleef een verschil tot 300 ms de hele sessie staan. */
-  private var syncCalibrated = false
   private static let resyncFirstSec: Double = 3
   private static let resyncEverySec: Double = 20
   /* 2 nov 2026: 40 → 100 ms (build 74 had 250: een echt klokverschil onder die drempel werd nooit gecorrigeerd). Met 10 pings is de meetruis klein. */
@@ -210,10 +207,6 @@ final class StateSessionController: ObservableObject {
     if startBpm < 35 || startBpm > 110 { startBpm = Rhythm.defaultStartBpm }
     var curveOffset = max(0, number(message["curveOffsetSec"]) ?? 0)
     var remainingSec = remaining
-    /* 12 dec 2026 — HET ROOSTER. De iPhone stuurt zijn anker mee: "slag op `anchorCurveSec` valt op `anchorMs`". Het horloge zet zijn slagen
-       op dat rooster, nooit op het moment dat het bericht aankomt (dat verschoof het ritme bij elke late of herhaalde start). */
-    let anchorMs = number(message["anchorMs"])
-    var beatCurve: Double? = nil
 
     /* Laat afgeleverd (userInfo-wachtrij): de sessie liep op de telefoon
        intussen door. Negatieve vertraging = klokverschil → negeren. */
@@ -221,18 +214,10 @@ final class StateSessionController: ObservableObject {
       syncMessage = message
       syncStamp = sentAtMs
       syncAheadUsed = PhoneConnector.shared.clockAheadMs()
-      syncCalibrated = Date().timeIntervalSince1970 - PhoneConnector.shared.clockMeasuredAt() < 120
     } else {
       syncMessage = nil
     }
-    if let anchorMs = anchorMs, let anchorCurve = number(message["anchorCurveSec"]),
-      let anchorRemaining = number(message["anchorRemainingSec"]) {
-      /* Positief = het anker ligt voorbij; negatief = de eerste slag moet nog komen. */
-      let sinceAnchor = Date().timeIntervalSince1970 - (anchorMs + PhoneConnector.shared.clockAheadMs()) / 1000
-      beatCurve = anchorCurve
-      curveOffset = anchorCurve + sinceAnchor
-      remainingSec = anchorRemaining - sinceAnchor
-    } else if let sentAtMs = sentAtMs {
+    if let sentAtMs = sentAtMs {
       /* sentAtMs is iPhone-klok → eerst naar de Watch-klok (20 okt 2026) */
       let rawDelaySec = Date().timeIntervalSince1970
         - (sentAtMs + PhoneConnector.shared.clockAheadMs()) / 1000
@@ -262,11 +247,10 @@ final class StateSessionController: ObservableObject {
       holdSec: holdSec,
       rampSec: rampSec
     )
-    play(p, curveOffsetSec: curveOffset, remainingSec: remainingSec, beatCurveSec: beatCurve)
+    play(p, curveOffsetSec: curveOffset, remainingSec: remainingSec)
   }
 
-  /** `beatCurveSec`: een plek in de curve waarop zeker een slag valt (het anker van de iPhone); nil = de eerste slag valt nu. */
-  private func play(_ p: StateParams, curveOffsetSec: Double, remainingSec: Double, beatCurveSec: Double? = nil) {
+  private func play(_ p: StateParams, curveOffsetSec: Double, remainingSec: Double) {
     cancelTimers()
     generation += 1
     if !active || title != p.title { totalSec = 0 }
@@ -277,9 +261,7 @@ final class StateSessionController: ObservableObject {
     playDub = p.minDubAtMs >= Rhythm.minDubGapMs
     anchor = Date()
     offsetSec = curveOffsetSec
-    nextBeatT = beatCurveSec ?? curveOffsetSec
-    /* Zelfde doorrekening als de iPhone (resetIteration): van het anker slag voor slag tot de eerste die nog moet komen. */
-    while nextBeatT < curveOffsetSec - 0.03 { nextBeatT += p.beatAt(nextBeatT).cycleMs / 1000 }
+    nextBeatT = curveOffsetSec
     self.remainingSec = remainingSec
     endDate = anchor.addingTimeInterval(remainingSec)
     pausedAt = nil
@@ -307,10 +289,7 @@ final class StateSessionController: ObservableObject {
            daarna enkel nog bij een GROTE afwijking (> 300 ms, bv. na een onderbreking). Een Apple Watch-klok verschuift tijdens een sessie niet
            echt — herhaald herijken op Bluetooth-meetruis deed het ritme telkens een stukje verspringen. */
         let first = after == Self.resyncFirstSec
-        let fresh = Date().timeIntervalSince1970 - PhoneConnector.shared.clockMeasuredAt() < 30
-        let strict = first || (!self.syncCalibrated && fresh)
-        if fresh { self.syncCalibrated = true }
-        if abs(drift) > (strict ? 60 : 300) {
+        if abs(drift) > (first ? 60 : 300) {
           self.start(msg, sentAtMs: self.syncStamp)
         } else {
           self.scheduleResync(gen: gen, after: Self.resyncEverySec)

@@ -58,7 +58,6 @@ import {
   isNativeSessionAlive,
   pauseModeSessionHaptic,
   playModeSessionHaptic,
-  prepareWatchForSession,
   releaseSessionHapticAtNaturalEnd,
   stopModePreviewHaptic,
 } from './bracelet-haptics';
@@ -941,16 +940,8 @@ export async function startStateControlNow(
      Session Control (27 sept) landt een sessie uit het plan of een
      herinnering GEPAUZEERD op het sessiescherm — de gebruiker drukt zelf op
      play. Enkel Quick Chill/Boost ("starts right away") lopen meteen. */
-  /* 12 dec 2026: op de iPhone wacht ook een snelle sessie eerst tot de Apple Watch klaar is — ze staat even op pauze en start dan zelf. */
-  const waitForWatch = !!opts.quick && Platform.OS === 'ios';
-  const startPaused = !opts.quick || waitForWatch;
+  const startPaused = !opts.quick;
   if (startPaused) pauseBraceletSessionMonitor();
-  if (waitForWatch) {
-    const startedIso = state!.startedAtIso;
-    void prepareWatchForSession().then(() => {
-      if (state && state.startedAtIso === startedIso && state.paused && state.played === false) void remoteResume();
-    });
-  }
   try {
     const b = getBracelet();
     if (b.getConnectionState() !== 'connected') await b.connect();

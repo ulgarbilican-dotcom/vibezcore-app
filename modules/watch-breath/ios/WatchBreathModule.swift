@@ -68,11 +68,6 @@ public class WatchBreathModule: Module {
       }
     }
 
-    /* 12 dec 2026: horloge-app openen en wachten tot ze "klaar" antwoordt: "ready" | "timeout" | "none". */
-    AsyncFunction("prepareWatch") { (timeoutSec: Double, promise: Promise) in
-      WatchBridge.shared.prepareWatch(timeoutSec: timeoutSec) { promise.resolve($0) }
-    }
-
     AsyncFunction("isWatchReachable") { () -> Bool in
       WCSession.isSupported() && WCSession.default.isReachable
     }
@@ -316,12 +311,6 @@ final class WatchBridge: NSObject, WCSessionDelegate {
     cancelPendingStateTransfers()
     var message = start
     message["type"] = "state_start"
-    /* 12 dec 2026: het anker ongewijzigd mee — daarop zet het horloge zijn slagen (zie StateSessionController.start). */
-    if let anchorMs = start["sentAtMs"], let curve = start["curveOffsetSec"], let rem = start["remainingSec"] {
-      message["anchorMs"] = anchorMs
-      message["anchorCurveSec"] = curve
-      message["anchorRemainingSec"] = rem
-    }
     /* 2 nov 2026 (operator op build 82: "State Control loopt 5 à 6 s achter op het horloge, Breathwork niet"): de app rekent
        remainingSec en curveOffsetSec uit voor HAAR `sentAtMs` (het ankermoment van de eerste slag, vaak seconden geleden als het
        horloge nog moest opstarten). deliverState zet daar het verzendmoment op — dan kreeg het horloge die seconden er gratis bij.
@@ -337,38 +326,6 @@ final class WatchBridge: NSObject, WCSessionDelegate {
     }
     deliverState(message)
     launchWatchAppIfNeeded()
-  }
-
-  func prepareWatch(timeoutSec: Double, done: @escaping (String) -> Void) {
-    DispatchQueue.main.async {
-      guard WCSession.isSupported() else { done("none"); return }
-      let s = WCSession.default
-      guard s.activationState == .activated, s.isPaired, s.isWatchAppInstalled else { done("none"); return }
-      self.lastWatchLaunch = .distantPast
-      self.launchWatchAppIfNeeded()
-      var finished = false
-      let finish: (String) -> Void = { result in
-        DispatchQueue.main.async {
-          if finished { return }
-          finished = true
-          done(result)
-        }
-      }
-      let deadline = Date().addingTimeInterval(timeoutSec)
-      var asked = false
-      func ask() {
-        if finished { return }
-        if Date() >= deadline { finish("timeout"); return }
-        if s.isReachable && !asked {
-          asked = true
-          s.sendMessage(["type": "prepare"], replyHandler: { _ in finish("ready") }, errorHandler: { _ in
-            DispatchQueue.main.async { asked = false }
-          })
-        }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { ask() }
-      }
-      ask()
-    }
   }
 
   func sendStatePause() {

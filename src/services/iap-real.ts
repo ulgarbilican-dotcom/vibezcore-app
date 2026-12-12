@@ -40,7 +40,6 @@ import Purchases, {
   PURCHASES_ERROR_CODE,
   STORE_REPLACEMENT_MODE,
 } from 'react-native-purchases';
-import { readGuestPassId, saveGuestPassId } from './guest-pass-keychain';
 
 import {
   IAPProvider,
@@ -331,18 +330,7 @@ export class RealIAPProvider implements IAPProvider {
     if (__DEV__) {
       Purchases.setLogLevel(LOG_LEVEL.DEBUG);
     }
-    /* 12 dec 2026: nieuwe installatie met een nog lopende gast-dagpas → hetzelfde nummer gebruiken, dan komt de pas vanzelf terug
-       (guest-pass-keychain.ts). De marker hoort erbij: zonder telt een gast niet als Premium (useSubscription). */
-    const guestPassId = await readGuestPassId();
-    await Purchases.configure(guestPassId ? { apiKey, appUserID: guestPassId } : { apiKey });
-    if (guestPassId) {
-      try {
-        // eslint-disable-next-line @typescript-eslint/no-require-imports
-        await (require('./auth') as typeof import('./auth')).markGuestPurchase(guestPassId);
-      } catch {
-        /* swallow */
-      }
-    }
+    await Purchases.configure({ apiKey });
 
     /* Luister op customer-info updates: subscription-renewals, restores,
        en cross-device sync triggeren dit event. Forward naar onze
@@ -484,16 +472,6 @@ export class RealIAPProvider implements IAPProvider {
             message: 'Could not parse purchase result.',
           },
         };
-      }
-
-      /* Dagpas als gast: het nummer in de sleutelhanger, zolang de pas loopt. */
-      if (tier === 'day') {
-        /* Het HUIDIGE nummer: ingelogd is dat het account-id, en dan bewaart saveGuestPassId niets. */
-        try {
-          await saveGuestPassId(await Purchases.getAppUserID(), Date.now() + DAY_PASS_MS);
-        } catch {
-          /* de aankoop zelf is al gelukt */
-        }
       }
 
       /* Fire listeners (subscribe.tsx subscribes during checkout). */
