@@ -2,13 +2,16 @@
  * 18 okt 2026, account-audit): ruwe backend-/Supabase-teksten ("Upstream fetch
  * failed", "Invalid login credentials", HTML-foutpagina's, id-token-fouten)
  * kwamen op de Profile-tab letterlijk in beeld. Eén vertaling voor elk pad. */
+import { Platform } from 'react-native';
+
 export function friendlyError(raw: string | null | undefined): string {
   if (!raw) return 'Something went wrong. Please try again.';
   const t = String(raw).toLowerCase();
   /* 2 nov 2026 (operator op build 83): RevenueCat-melding wanneer de aankoop op dit Apple-/Google-account al bij een ANDER
      VIBEZCORE-account hoort ("another active subscriber using the same receipt"). */
   if (t.includes('receipt') && (t.includes('another') || t.includes('already'))) {
-    return 'This purchase belongs to another VIBEZCORE account. Sign in with that account to use it, or contact support.';
+    const store = Platform.OS === 'ios' ? 'Apple Account' : 'Google Play account';
+    return `This ${store} has a purchase that belongs to a VIBEZCORE account. Sign in with that account, then restore again. A Day Pass bought without an account may not come back after deleting the app.`;
   }
   if (
     t.includes('upstream') ||

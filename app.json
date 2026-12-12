@@ -218,7 +218,8 @@
           "project": "react-native",
           "url": "https://sentry.io/"
         }
-      ]
+      ],
+      ["expo-secure-store", { "faceIDPermission": false, "configureAndroidBackup": false }]
     ],
     "experiments": {
       "typedRoutes": true,

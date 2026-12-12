@@ -29,6 +29,7 @@
    opslaan, return. Race-safe via `refreshInFlight` Promise-singleton.
    ─────────────────────────────────────────────────────────────────────── */
 
+import { clearGuestPassId } from './guest-pass-keychain';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { QA_ENABLED } from '@/utils/qa';
 
@@ -211,6 +212,7 @@ export async function linkRevenueCatUser(userId: string | null | undefined): Pro
       active: Object.keys(loginResult?.customerInfo?.entitlements?.active ?? {}),
       id: String(loginResult?.customerInfo?.originalAppUserId ?? '').slice(0, 12),
     });
+    await clearGuestPassId();
     /* Iter v230 (2026-07-08): success → clear pending marker. De gast-
        aankoop is nu aan het account gekoppeld: marker ook weg. */
     try {

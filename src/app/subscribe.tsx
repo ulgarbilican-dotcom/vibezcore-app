@@ -1275,10 +1275,12 @@ ${
                 }}
                 onPressIn={saveSubPress.onPressIn}
                 onPressOut={saveSubPress.onPressOut}
-                accessibilityLabel="Create an account to sync this subscription across your devices"
+                accessibilityLabel={doneIsDayPass ? 'Create an account to keep your Day Pass' : 'Create an account to sync this subscription across your devices'}
               >
                 <BalancedText style={s.linkText}>
-                  Create a free account to keep Premium on all your devices
+                  {doneIsDayPass
+                    ? 'Create a free account to keep your Day Pass'
+                    : 'Create a free account to keep Premium on all your devices'}
                 </BalancedText>
               </AnimatedPressable>
             ) : null
