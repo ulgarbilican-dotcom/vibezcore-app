@@ -63,6 +63,11 @@ final class PhoneConnector: NSObject, WCSessionDelegate {
     return d.double(forKey: clockAheadKey)
   }
 
+  /** Wanneer het klokverschil laatst echt gemeten is (s sinds 1970; 0 = nooit). */
+  func clockMeasuredAt() -> Double {
+    UserDefaults.standard.double(forKey: clockAtKey)
+  }
+
   func measureClock() {
     guard WCSession.isSupported() else { return }
     let session = WCSession.default

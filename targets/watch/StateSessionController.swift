@@ -139,6 +139,9 @@ final class StateSessionController: ObservableObject {
   private var syncMessage: [String: Any]?
   private var syncStamp: Double = 0
   private var syncAheadUsed: Double = 0
+  /* 12 dec 2026 (operator: "eerste keer niet goed, tweede keer wel"): was er bij de start nog geen verse klokmeting, dan telt de eerste
+     meting die later lukt even streng als de controle na 3 s. Anders bleef een verschil tot 300 ms de hele sessie staan. */
+  private var syncCalibrated = false
   private static let resyncFirstSec: Double = 3
   private static let resyncEverySec: Double = 20
   /* 2 nov 2026: 40 → 100 ms (build 74 had 250: een echt klokverschil onder die drempel werd nooit gecorrigeerd). Met 10 pings is de meetruis klein. */
@@ -214,6 +217,7 @@ final class StateSessionController: ObservableObject {
       syncMessage = message
       syncStamp = sentAtMs
       syncAheadUsed = PhoneConnector.shared.clockAheadMs()
+      syncCalibrated = Date().timeIntervalSince1970 - PhoneConnector.shared.clockMeasuredAt() < 120
     } else {
       syncMessage = nil
     }
@@ -289,7 +293,10 @@ final class StateSessionController: ObservableObject {
            daarna enkel nog bij een GROTE afwijking (> 300 ms, bv. na een onderbreking). Een Apple Watch-klok verschuift tijdens een sessie niet
            echt — herhaald herijken op Bluetooth-meetruis deed het ritme telkens een stukje verspringen. */
         let first = after == Self.resyncFirstSec
-        if abs(drift) > (first ? 60 : 300) {
+        let fresh = Date().timeIntervalSince1970 - PhoneConnector.shared.clockMeasuredAt() < 30
+        let strict = first || (!self.syncCalibrated && fresh)
+        if fresh { self.syncCalibrated = true }
+        if abs(drift) > (strict ? 60 : 300) {
           self.start(msg, sentAtMs: self.syncStamp)
         } else {
           self.scheduleResync(gen: gen, after: Self.resyncEverySec)
