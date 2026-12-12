@@ -311,6 +311,12 @@ final class WatchBridge: NSObject, WCSessionDelegate {
     cancelPendingStateTransfers()
     var message = start
     message["type"] = "state_start"
+    /* 12 dec 2026: het anker ongewijzigd mee — daarop zet het horloge zijn slagen (zie StateSessionController.start). */
+    if let anchorMs = start["sentAtMs"], let curve = start["curveOffsetSec"], let rem = start["remainingSec"] {
+      message["anchorMs"] = anchorMs
+      message["anchorCurveSec"] = curve
+      message["anchorRemainingSec"] = rem
+    }
     /* 2 nov 2026 (operator op build 82: "State Control loopt 5 à 6 s achter op het horloge, Breathwork niet"): de app rekent
        remainingSec en curveOffsetSec uit voor HAAR `sentAtMs` (het ankermoment van de eerste slag, vaak seconden geleden als het
        horloge nog moest opstarten). deliverState zet daar het verzendmoment op — dan kreeg het horloge die seconden er gratis bij.
