@@ -57,6 +57,10 @@ export const WELCOME_WOMAN =
    afbeelding die de vier gidsiconen levert, zowel voor de instellingen-
    kaart als de onboarding-tegels. */
 export const BREATH_ONBOARDING_MODE_ICONS: string[] = [MODE_ICON_SPRITE_IMG];
+export const BREATH_ONBOARDING_BRACELET_IMG =
+  'https://vibezcore-audio.b-cdn.net/images/Shattudkite_vzc_fiv%20no%20bg.png';
+export const BREATH_ONBOARDING_WEAR_IMG =
+  'https://vibezcore-audio.b-cdn.net/images/bracelet%20new%20correct.png';
 export const BREATH_ONBOARDING_LIBRARY_HERO_IMG =
   'https://vibezcore-audio.b-cdn.net/images/audio-library.png';
 /** Kaart onder de 4 gidsmodi op stap 2 ("Tap. See. Hear. Feel") — teaser
@@ -67,6 +71,11 @@ export const BREATH_ONBOARDING_LIBRARY_HERO_IMG =
  *  wit vlak onderin meer. */
 export const BREATH_ONBOARDING_BRACELET_TEASER_IMG =
   'https://vibezcore-audio.b-cdn.net/images/pic%20hero%20home%202.png';
+/** Achtergrond voor de samengevoegde "Smart bead bracelet"-stap (nieuwe
+ *  stap 5, operator 7 september 2026) — bracelet-intro en "How it works"
+ *  worden hier één lichte pagina. */
+export const BREATH_ONBOARDING_BRACELET_BG_IMG =
+  'https://vibezcore-audio.b-cdn.net/images/pic%20bracelet%20background.png';
 /** Achtergrond voor de laatste stap "Your first session" (operator, 7
  *  september 2026, mockup). */
 export const BREATH_ONBOARDING_START_BG_IMG =
@@ -100,7 +109,11 @@ export const OFFLINE_ASSETS: string[] = [
   WELCOME_MAN,
   WELCOME_WOMAN,
   ...Object.values(BREATH_ONBOARDING_MODE_ICONS),
+  BREATH_ONBOARDING_BRACELET_IMG,
+  BREATH_ONBOARDING_WEAR_IMG,
   BREATH_ONBOARDING_LIBRARY_HERO_IMG,
+  BREATH_ONBOARDING_BRACELET_TEASER_IMG,
+  BREATH_ONBOARDING_BRACELET_BG_IMG,
   BREATH_ONBOARDING_START_BG_IMG,
   BREATH_ONBOARDING_LIBRARY_BG_IMG,
   ...Object.values(SESSION_ART),

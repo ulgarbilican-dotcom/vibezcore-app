@@ -80,16 +80,16 @@ const BRACELET_IMAGE_URL =
    Bedoeld om de pulse exact op de zwarte HapticCore-pod te krijgen.
    Wijzig de waarden + Ctrl+M → Reload in dev-build (geen rebuild
    nodig — JS-only). Stap-grootte ~5% = ~6-8dp shift per stap. */
-const PULSE_TOP_PCT = '57%' as const;
-const PULSE_LEFT_PCT = '49%' as const;
+const PULSE_TOP_PCT = '68%' as const;
+const PULSE_LEFT_PCT = '59%' as const;
 
 /* ── BLAUWE DOT — apart te tunen van de ringen ──────────────────────
    De dot is de "haptic LED" en mag op een ander punt staan dan het
    centrum van de pulse-ringen. Default = zelfde positie als de ringen,
    maar je kan ze hieronder onafhankelijk verschuiven. Stap-grootte ~3%
    = ~4-5dp shift. DOT_SIZE in dp (6 default, 8-10 voor meer pop). */
-const DOT_TOP_PCT = '56%' as const;
-const DOT_LEFT_PCT = '39%' as const;
+const DOT_TOP_PCT = '59%' as const;
+const DOT_LEFT_PCT = '51%' as const;
 const DOT_SIZE = 4;
 
 /* ── HapticPulse ─────────────────────────────────────────────────────────
