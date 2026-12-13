@@ -120,7 +120,7 @@ const PHOTO_FOCUS_LEFT = 0.125;
    komen"): onderkant van het horloge in de foto (84,6% van de hoogte) ligt
    12 pt boven de eyebrow — gemeten via onLayout, dus op elk toestel juist.
    Nooit een zwarte band bovenaan: valt de foto te laag, dan groter. */
-const WATCH_Y = 0.82; // 13 dec 2026: parkourfoto — horloge (69% van de hoogte) blijft boven de tekst
+const WATCH_Y = 0.846;
 function photoFrame(w: number, h: number, textTop: number | null) {
   /* Altijd minstens schermbreed (geen zwarte zijranden bij de 2:3-foto). */
   let height = Math.max(h * PHOTO_HEIGHT, w / BG_ASPECT);

@@ -15,8 +15,6 @@ import { BUNDLED_IMAGES } from '@/constants/bundled-images';
    los van het gegenereerde bundled-images.ts, zodat een nieuwe run van het
    script ze niet terugzet. */
 const LOCAL_OVERRIDES: Record<string, number> = {
-  // 13 dec 2026: State Control-foto (parkour)
-  'https://vibezcore-audio.b-cdn.net/images/Pic%20hero%20state%20control%20app%20.png': require('../../assets/images/cdn/state-control-parkour.webp'),
   // 13 dec 2026: intro, "Growth starts with one moment"
   'https://vibezcore-audio.b-cdn.net/images/pic%20your%20move%20.png': require('../../assets/images/cdn/growth-couple.webp'),
 };
