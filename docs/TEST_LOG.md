@@ -526,3 +526,4 @@ hier af te vinken.
 | 1 | Ring en tikken horloge gelijk met iPhone | operator, TestFlight (buildnummer niet bevestigd; verwacht 1.0.3 (100)) | ✅ "nu lijkt het goed te werken" |
 | 2 | Aftelling op het vergrendelscherm van de iPhone | zelfde test | ❌ loopt 1 sec achter op het horloge; na ontgrendelen in het State Control-scherm weer gelijk. Fix nog niet gebouwd |
 | 3 | App openen op iPhone | operator, TestFlight | ❌ enkel zwart scherm (oorzaak onbekend); ✅ na herinstallatie weer in orde. Komt het terug: toestel, build en laatste handeling noteren |
+| 4 | Vergrendelschermklok State Control gelijk met horloge (build 1.0.3 (101)) | operator, TestFlight | ✅ "loopt gelijk". Intro (vijfde regel) niet gemeld |
