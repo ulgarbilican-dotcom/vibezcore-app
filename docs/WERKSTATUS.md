@@ -8,6 +8,7 @@
 >
 > Laatst bijgewerkt: 5 november 2026 (back-up uitgebreid); vorige: 1 november 2026 (fixronde iOS build 68); vorige: 31 oktober 2026 (How it works-schermen); vorige: 28 oktober 2026 (laat) — zie de bovenste regel van §3; vorige: 20 oktober 2026 — toestel-onafhankelijk (T324–T328); vorige: 19 oktober 2026 — toestel-audit (T314, T318, T319) + Android-fixes (T315–T317) klaar; één nieuwe iOS- en Android-build met alles; Galaxy Watch-aab in release-android/.
 
+> **13 dec 2026 — nieuwe bracelet weer in de app, teaser ZONDER spiegeling** (operator). Niet in build 101, niet gebouwd. Nieuwe telefoon/horloge in de intro blijft geparkeerd.
 > **13 dec 2026 — iOS 1.0.3 (101) gestart** (commit 78bdfd6d, naar TestFlight): vergrendelschermklok State Control + vijfde toestand in de intro. Build f15830f4. Niet getest.
 > **13 dec 2026 — vijfde toestand in de intro** ('Clarity · Relax and let go') komt mee met de klok. Geparkeerd blijven: nieuwe telefoon/horloge en bracelet-foto's.
 > **13 dec 2026 — nu ENKEL de vergrendelschermklok** (operator). Intro (nieuwe telefoon/horloge, vijfde toestand) en nieuwe bracelet-foto's zijn GEPARKEERD: terugzetten met `git revert` van deze commit (origineel: 14a46c9b + 513ec382).
