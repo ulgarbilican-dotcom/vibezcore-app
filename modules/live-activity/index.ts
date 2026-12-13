@@ -68,11 +68,15 @@ export function onLiveActivityFailed(cb: LiveFailHandler): void {
 /** Start of werk de Live Activity bij. */
 export function showLiveSession(s: LiveSession): void {
   if (!native) return;
-  const remaining = Math.max(0, Math.round(s.remainingSec));
-  const endMs = Date.now() + remaining * 1000;
+  /* State Control (13 dec 2026, operator: "bij lockscreen loopt de telling 1 sec achter"): app en horloge ronden de
+     seconden naar beneden af, de klok van iOS naar boven. Enkel voor de getoonde klok daarom 1 s eerder eindigen;
+     `last` houdt de echte tijd. Breathwork telt zelf al zoals iOS en blijft ongewijzigd. */
+  const down = s.kind === 'state';
+  const remaining = Math.max(0, down ? Math.floor(s.remainingSec + 0.001) : Math.round(s.remainingSec));
+  const endMs = Date.now() + Math.round((down ? s.remainingSec : remaining) * 1000);
   last = { ...s, remainingSec: remaining, endMs };
   native
-    .show({ ...s, remainingSec: remaining, endMs })
+    .show({ ...s, remainingSec: remaining, endMs: down ? endMs - 1000 : endMs })
     .then((r) => {
       if (r !== 'created' && r !== 'updated') failHandler?.(String(r), last);
     })

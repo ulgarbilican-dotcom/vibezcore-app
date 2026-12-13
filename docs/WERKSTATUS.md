@@ -8,6 +8,7 @@
 >
 > Laatst bijgewerkt: 5 november 2026 (back-up uitgebreid); vorige: 1 november 2026 (fixronde iOS build 68); vorige: 31 oktober 2026 (How it works-schermen); vorige: 28 oktober 2026 (laat) — zie de bovenste regel van §3; vorige: 20 oktober 2026 — toestel-onafhankelijk (T324–T328); vorige: 19 oktober 2026 — toestel-audit (T314, T318, T319) + Android-fixes (T315–T317) klaar; één nieuwe iOS- en Android-build met alles; Galaxy Watch-aab in release-android/.
 
+> **13 dec 2026 — vergrendelschermklok State Control (iPhone) 1 s gelijkgezet** met app en horloge (modules/live-activity/index.ts; Breathwork ongewijzigd). Code gepusht, NOG NIET gebouwd (operator: eerst verzamelen). Niet getest.
 > **12 dec 2026 (nacht) — ring + sync samen in de build** (operator: "puls en ring op horloge exact gelijk aan telefoon, zonder iets anders kapot te maken"): sync-wijziging 8a3d1753 terug, plus de ringwaarden. Niet getest op toestel. Test: één volledige State Control-sessie, iPhone + Apple Watch.
 > **12 dec 2026 (nacht) — ENKEL de horloge-ring** (operator: "alles wat je vandaag gebouwd hebt moet weg en dan pas je enkel de ring aan"): sync-aanpassing 8a3d1753 ongedaan. Code t.o.v. iOS 1.0.2: 3 ringwaarden op de Apple Watch, fijne V (11 dec), versienummer. Niet getest.
 > **12 dec 2026 (nacht) — Horloge-ring even snel als iPhone** (operator: ring op het horloge trager): duur 0,8 slag, bereik 1,45×, start op de slag; tekening zelf blijft zoals build 93. Zit NIET in build 97, niet getest.
