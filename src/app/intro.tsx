@@ -146,7 +146,7 @@ const STEPS: Step[] = [
    ademen); de Audio Library toont echte schermen met een tik op The Inner Child. Het frame is bewust neutraal (geen Dynamic Island of ander Apple-ontwerp) en er
    staat niets in dat de app niet echt doet. Alles blijft onder 1 Hz en staat stil bij "beweging verminderen". */
 /* 31 okt 2026: ook gebruikt door de "How it works"-schermen (components/HowItWorks.tsx) — hier niets aan veranderd. */
-export function PhoneMockup({ mock, height: heightIn, stretch = 0 }: { mock: NonNullable<Step['mock']>; height: number; stretch?: number }) {
+export function PhoneMockup({ mock, height: heightIn }: { mock: NonNullable<Step['mock']>; height: number; stretch?: number }) {
   const { width: winW } = useWindowDimensions();
   /* Telefoon + smartwatch vormen één groep die altijd binnen de veilige zone (28 dp links en rechts) past, op elk scherm. */
   const SAFE = 28;
@@ -157,7 +157,7 @@ export function PhoneMockup({ mock, height: heightIn, stretch = 0 }: { mock: Non
      het schermvlak daarin is gemeten: links 10 %, boven 1,4 %, breed 82,6 %, hoog 96,7 %. */
   const capH = Math.round(maxW * (1175 / 600));
   const baseH = Math.min(heightIn, capH);
-  const height = Math.min(heightIn, capH + stretch);
+  const height = baseH; // het toestelbeeld nooit uitrekken (13 dec 2026);
   const width = Math.round(baseH * (600 / 1175));
   const groupW = mock.kind === 'state' ? Math.round(width * 1.73) : width;
   const w = Math.round(width * 0.826);
