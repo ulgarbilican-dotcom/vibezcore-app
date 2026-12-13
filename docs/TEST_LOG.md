@@ -520,6 +520,8 @@ hier af te vinken.
 
 ## 13 december 2026
 
+- ✅ iOS build 102 (TestFlight): nieuwe schermen goed (operator: "schermen zijn goed"): intro-koppelfoto, State Control, witte bracelet-kaart.
+
 ### State Control — iPhone + Apple Watch (operator)
 | # | Wat | Hoe | Resultaat |
 |---|---|---|---|
