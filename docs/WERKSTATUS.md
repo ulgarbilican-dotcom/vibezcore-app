@@ -1,6 +1,6 @@
 # WERKSTATUS — waar staat het werk NU
 
-**13 dec 2026 (nog niet gebouwd):** nieuwe foto van de operator: intro "Growth starts with one moment" (koppel aan zee); State Control houdt de stadsfoto (parkourfoto niet in de app, operator); Audio-tab: bracelet-kaart is nu wit met "Instant State Control & Breathwork" boven bracelet + telefoon. Nog op toestel te controleren na de volgende build.
+**13 dec 2026 (iOS build 102 gestart, met TestFlight-inzending):** nieuwe foto van de operator: intro "Growth starts with one moment" (koppel aan zee); State Control houdt de stadsfoto (parkourfoto niet in de app, operator); Audio-tab: bracelet-kaart is nu wit met "Instant State Control & Breathwork" boven bracelet + telefoon. Nog op toestel te controleren in build 102.
 
 > **Levend document.** Claude werkt dit bij na elke afgeronde wijziging,
 > in dezelfde commit, en pusht meteen (operator, 9 okt 2026: "nieuwe Claude
