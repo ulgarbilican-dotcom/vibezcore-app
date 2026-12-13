@@ -529,8 +529,6 @@ const RUNNING_FOOTER_H = 178;
 
 type Phase = PhaseKey;
 
-const BRACELET_IMG =
-  'https://vibezcore-audio.b-cdn.net/images/Shattudkite_vzc_fiv%20no%20bg.png';
 
 /* Dezelfde figuur die de bracelet-sessie afsluit. Eén beeld voor beide, want
    het is hetzelfde moment. */

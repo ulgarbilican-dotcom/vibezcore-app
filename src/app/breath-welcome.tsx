@@ -2135,7 +2135,7 @@ const TEASER_NEEDS = 30 + BRACELET_TEASER_CARD_H + 16;
 const TEASER_MIN_H = 112;
 
 function BraceletTeaserCard({ onPress, h = BRACELET_TEASER_CARD_H }: { onPress: () => void; h?: number }) {
-  const IMG = useAssetUri(BRACELET_TEASER_IMG);
+  const IMG = BRACELET_TEASER_IMG; // gebundeld beeld: geen oude download uit de cache
   const [w, setW] = useState(0);
   /* Handmatige crop: kader-brede "cover"-schaal met een extra
      `ZOOM`-factor eronder (kleiner beeld, dus de armband zelf ook
@@ -2192,7 +2192,7 @@ function BraceletInfoModal({
   visible: boolean;
   onClose: () => void;
 }) {
-  const IMG = useAssetUri(BRACELET_TEASER_IMG);
+  const IMG = BRACELET_TEASER_IMG; // gebundeld beeld: geen oude download uit de cache
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={s.braceletModalScrim}>

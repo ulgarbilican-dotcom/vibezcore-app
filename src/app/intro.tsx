@@ -28,7 +28,7 @@ import { breathWaveLook } from '@/components/LiquidWave';
 import { emitVisualPulse, rhythmFor } from '@/services/bracelet-haptics';
 import { SafeAreaView, useSafeAreaInsets } from '@/utils/safe-area';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
-import { AudioLines, ChevronLeft, ChevronRight, Compass, Eye, Lightbulb, ListChecks, Mic, Moon, Radio, Repeat, Scale, Target, Vibrate, Wind, Zap } from 'lucide-react-native';
+import { AudioLines, ChevronLeft, ChevronRight, Compass, Eye, Lightbulb, ListChecks, Mic, Moon, Radio, Repeat, Scale, Sparkles, Target, Vibrate, Wind, Zap } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { Image, type ImageSourcePropType, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -87,6 +87,7 @@ const STEPS: Step[] = [
       { Icon: Wind, title: 'Calm', sub: 'Slow down' },
       { Icon: Target, title: 'Focus', sub: 'Sharpen your attention' },
       { Icon: Zap, title: 'Energy', sub: 'Lift your drive' },
+      { Icon: Sparkles, title: 'Clarity', sub: 'Relax and let go' }, // 13 dec 2026: vijfde toestand (Clarity & Relax) ontbrak
       { Icon: Moon, title: 'Sleep', sub: 'Drift off' },
     ],
     note: 'Smart Bead Bracelet · Launching Early 2027',
@@ -149,61 +150,58 @@ export function PhoneMockup({ mock, height: heightIn, stretch = 0 }: { mock: Non
   const { width: winW } = useWindowDimensions();
   /* Telefoon + smartwatch vormen één groep die altijd binnen de veilige zone (28 dp links en rechts) past, op elk scherm. */
   const SAFE = 28;
-  const groupRatio = mock.kind === 'state' ? 1.7 : 1;
+  const groupRatio = mock.kind === 'state' ? 1.75 : 1;
   const maxW = (winW - SAFE * 2) / groupRatio;
   /* stretch (intro, 14 nov 2026): als de breedte de hoogte begrenst, wordt de telefoon `stretch` dp langer zodat zijn onderkant helemaal achter de donkere overgang valt. */
-  const capH = Math.round((maxW - 14) * (1047 / 540));
+  /* 13 dec 2026 (operator: "bij de intro de nieuwe telefoon en horloge"): eigen beeld van de telefoon (assets/intro/phone-frame.png, 600 x 1175);
+     het schermvlak daarin is gemeten: links 10 %, boven 1,4 %, breed 82,6 %, hoog 96,7 %. */
+  const capH = Math.round(maxW * (1175 / 600));
   const baseH = Math.min(heightIn, capH);
   const height = Math.min(heightIn, capH + stretch);
-  const width = Math.round(baseH * (540 / 1047) + 14);
-  const groupW = mock.kind === 'state' ? Math.round(width * 1.66 + 8) : width;
-  const w = width - 17;
-  const h = height - 17;
+  const width = Math.round(baseH * (600 / 1175));
+  const groupW = mock.kind === 'state' ? Math.round(width * 1.73) : width;
+  const w = Math.round(width * 0.826);
+  const h = Math.round(height * 0.967);
   return (
     <View style={{ width, height, alignItems: 'center', justifyContent: 'center', transform: [{ translateX: mock.kind === 'state' ? -Math.round((groupW - width) / 2) : 0 }] }}>
       <View style={{ width, height, shadowColor: '#000', shadowOpacity: 0.6, shadowRadius: 20, shadowOffset: { width: 0, height: 12 }, elevation: 12 }}>
-        {/* zijknoppen zoals op de website: actieknop + twee volumeknoppen links, aan/uit rechts */}
-        <View style={[s.phoneBtn, { left: -2.5, top: height * 0.15, height: height * 0.04 }]} />
-        <View style={[s.phoneBtn, { left: -2.5, top: height * 0.23, height: height * 0.08 }]} />
-        <View style={[s.phoneBtn, { left: -2.5, top: height * 0.33, height: height * 0.08 }]} />
-        <View style={[s.phoneBtn, { right: -2.5, top: height * 0.27, height: height * 0.13 }]} />
-        <LinearGradient colors={['#a3a299', '#4d4c46', '#2c2b28', '#74736c']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ flex: 1, borderRadius: 38, padding: 4.5 }}>
-          <View style={{ flex: 1, borderRadius: 34, backgroundColor: '#000', padding: 4, overflow: 'hidden' }}>
-            <View style={s.phoneScreen}>
-              {mock.kind === 'state' ? <StateScene w={w} h={h} accent={mock.accent} /> : null}
-              {mock.kind === 'breath' ? <BreathScene w={w} h={h} /> : null}
-              {mock.kind === 'audio' && mock.steps ? <AudioScene w={w} h={h} steps={mock.steps} /> : null}
-              <PhoneStatusBar w={w} />
-            </View>
-          </View>
-        </LinearGradient>
+        <Image source={PHONE_FRAME} style={{ position: 'absolute', width, height }} resizeMode="stretch" />
+        <View style={[s.phoneScreen, { position: 'absolute', left: Math.round(width * 0.1), top: Math.round(height * 0.014), width: w, height: h, borderRadius: Math.round(width * 0.105) }]}>
+          {mock.kind === 'state' ? <StateScene w={w} h={h} accent={mock.accent} /> : null}
+          {mock.kind === 'breath' ? <BreathScene w={w} h={h} /> : null}
+          {mock.kind === 'audio' && mock.steps ? <AudioScene w={w} h={h} steps={mock.steps} /> : null}
+          <PhoneStatusBar w={w} />
+          {/* het eiland van het toestel ligt boven het scherm */}
+          <View pointerEvents="none" style={{ position: 'absolute', left: w * 0.345, top: h * 0.022, width: w * 0.31, height: h * 0.038, borderRadius: h * 0.02, backgroundColor: '#000' }} />
+        </View>
       </View>
       {mock.kind === 'state' ? <SmartWatchMock phoneW={width} phoneH={height} /> : null}
     </View>
   );
 }
 
-/* Smartwatch bij "Feel the pulse": eigen beeld van een horloge met band (14 nov 2026, operator: "realistischer", zelf met AI gemaakt, doorzichtige
-   achtergrond). Het scherm van het beeld wordt gevuld met de echte weergave van een State Control-sessie: modusnaam, cirkel + tijd, pauze en END.
-   Geen merk of kroon van een bestaand horloge. Verhoudingen van het scherm in het beeld (520 x 999 px) gemeten: links 8,5 %, boven 22,4 %, breed 81,2 %, hoog 50,8 %. */
-const WATCH_BAND = require('../../assets/intro/watch-band.png');
+/* Smartwatch bij "Feel the pulse": eigen beeld van een horloge met band (13 dec 2026: nieuw beeld van de operator, 560 x 818). Het scherm van het beeld
+   wordt gevuld met de echte weergave van een State Control-sessie: modusnaam, cirkel + tijd, pauze en END. Schermvlak gemeten: links 5,5 %,
+   boven 21,4 %, breed 57 %, hoog 51,4 %. */
+const PHONE_FRAME = require('../../assets/intro/phone-frame.png');
+const WATCH_BAND = require('../../assets/intro/watch-new.png');
 function SmartWatchMock({ phoneW, phoneH }: { phoneW: number; phoneH: number }) {
   const meta = getModeMeta(BraceletMode.Alpha);
   const color = breathWaveLook(meta.color).color;
-  const cw = Math.round(phoneW * 0.6);
-  const imgW = Math.round(cw * 1.05);
-  const imgH = Math.round(imgW * (999 / 520));
-  const sx = Math.round(imgW * 0.085);
-  const sy = Math.round(imgH * 0.224);
-  const screenW = Math.round(imgW * 0.812);
-  const screenH = Math.round(imgH * 0.508);
+  const imgW = Math.round(phoneW * 0.78);
+  const imgH = Math.round(imgW * (818 / 560));
+  const sx = Math.round(imgW * 0.055);
+  const sy = Math.round(imgH * 0.214);
+  const screenW = Math.round(imgW * 0.57);
+  const screenH = Math.round(imgH * 0.514);
+  const cw = Math.round(screenW * 1.18); // letterschaal, zoals voorheen
   const inner = Math.round(screenW * 0.42);
   const n = useTick(250);
   const left = 18 * 60 - Math.floor(n * 0.25);
   return (
-    <View pointerEvents="none" style={{ position: 'absolute', left: phoneW * 1.06 + Math.round((cw + 8 - imgW) / 2), top: phoneH * 0.1, width: imgW, height: imgH }}>
+    <View pointerEvents="none" style={{ position: 'absolute', left: Math.round(phoneW * 0.95), top: phoneH * 0.13, width: imgW, height: imgH }}>
       <Image source={WATCH_BAND} style={{ width: imgW, height: imgH }} resizeMode="contain" />
-      <View style={{ position: 'absolute', left: sx, top: sy, width: screenW, height: screenH, borderRadius: Math.round(imgW * 0.1), backgroundColor: '#000', alignItems: 'center', overflow: 'hidden' }}>
+      <View style={{ position: 'absolute', left: sx, top: sy, width: screenW, height: screenH, borderRadius: Math.round(screenW * 0.16), backgroundColor: '#000', alignItems: 'center', overflow: 'hidden' }}>
         <View style={{ position: 'absolute', top: screenH * 0.06, flexDirection: 'row', alignItems: 'center', gap: 5 }}>
           <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: meta.color }} />
           <Text style={{ color: '#fff', fontFamily: BrandFonts.bold, fontSize: Math.round(cw * 0.085) }}>{meta.name}</Text>
