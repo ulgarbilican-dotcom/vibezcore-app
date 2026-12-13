@@ -28,7 +28,7 @@ import { breathWaveLook } from '@/components/LiquidWave';
 import { emitVisualPulse, rhythmFor } from '@/services/bracelet-haptics';
 import { SafeAreaView, useSafeAreaInsets } from '@/utils/safe-area';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
-import { AudioLines, ChevronLeft, ChevronRight, Compass, Eye, Lightbulb, ListChecks, Mic, Moon, Radio, Repeat, Scale, Target, Vibrate, Wind, Zap } from 'lucide-react-native';
+import { AudioLines, ChevronLeft, ChevronRight, Compass, Eye, Lightbulb, ListChecks, Mic, Moon, Radio, Repeat, Scale, Sparkles, Target, Vibrate, Wind, Zap } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { Image, type ImageSourcePropType, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -87,6 +87,7 @@ const STEPS: Step[] = [
       { Icon: Wind, title: 'Calm', sub: 'Slow down' },
       { Icon: Target, title: 'Focus', sub: 'Sharpen your attention' },
       { Icon: Zap, title: 'Energy', sub: 'Lift your drive' },
+      { Icon: Sparkles, title: 'Clarity', sub: 'Relax and let go' }, // 13 dec 2026: vijfde toestand (Clarity & Relax) ontbrak
       { Icon: Moon, title: 'Sleep', sub: 'Drift off' },
     ],
     note: 'Smart Bead Bracelet · Launching Early 2027',
