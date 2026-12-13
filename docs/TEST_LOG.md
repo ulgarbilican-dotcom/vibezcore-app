@@ -515,3 +515,13 @@ hier af te vinken.
 | T357 | How it works, ronde 2 (operator A16): alle tekst zonder scrollen op de A16 (beeld krimpt enkel als nodig, gemeten), foto hangt aan de bovenkant (hoofd niet afgesneden), Breathwork p2 vijf begeleidingsvormen, p4 zelf / VIBEZCORE-plan, State Control p2 hartslag meten (camera 20 s / smartwatch), p3 horizontale tempo-grafiek 40–120 bpm met rusthartslag 70 als voorbeeld, klok lager + AM/PM volgens toestel. 8 schermafbeeldingen van de A16 gecontroleerd. | ✅ Claude (A16-screens), 31 okt | — |
 | T358 | How State Control works: nieuwe pagina 3 van 5 "Your heart rate" (kloppend hart + hartlijn uit Your Resting Heart Rate, zonder geluid/trillen; meten met camera 20 s / smartwatch / zelf invullen; meten vlak voor een sessie). Overal: het TEMPO is dat van het trilritme, nooit een claim dat de hartslag naar een bpm zakt (grafieklabel "Rhythm 49 bpm", onderschrift "Tempo of the haptic rhythm…"). A16-screens gecontroleerd, alle tekst zonder scrollen. | ✅ Claude (A16-screens), 31 okt | — |
 | T359 | How it works, inhoudelijke herziening (operator: kort, krachtig, correct): elke zin getoetst aan de code. State Control: hartslagpagina "starts at your own measured heart rate, then shifts to the tempo of the state you picked", meten = vingertop op achtercamera 20 s of zelf invullen (geen smartwatch-lezen), beste moment 's ochtends; geen herhaling, nergens "tempo of your state" of hartslag-naar-bpm. Breathwork: "48 sessions" eruit (niet in de app), modi met app-namen (Smartphone Haptics, Silent Mode), niveau = lengte + tempo volgens ervaring. Horloge met bandjes. 9 A16-screens gecontroleerd. | ✅ Claude (A16), 31 okt | — |
+
+---
+
+## 13 december 2026
+
+### State Control — iPhone + Apple Watch (operator)
+| # | Wat | Hoe | Resultaat |
+|---|---|---|---|
+| 1 | Ring en tikken horloge gelijk met iPhone | operator, TestFlight (buildnummer niet bevestigd; verwacht 1.0.3 (100)) | ✅ "nu lijkt het goed te werken" |
+| 2 | Aftelling op het vergrendelscherm van de iPhone | zelfde test | ❌ loopt 1 sec achter op het horloge; na ontgrendelen in het State Control-scherm weer gelijk. Fix nog niet gebouwd |
