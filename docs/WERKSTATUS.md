@@ -1,5 +1,7 @@
 # WERKSTATUS — waar staat het werk NU
 
+**13 dec 2026 (nog niet gebouwd):** nieuwe foto's van de operator: State Control (parkour) en intro "Growth starts with one moment" (koppel aan zee); Audio-tab: bracelet-kaart is nu wit met "Instant State Control & Breathwork" boven bracelet + telefoon. Nog op toestel te controleren na de volgende build.
+
 > **Levend document.** Claude werkt dit bij na elke afgeronde wijziging,
 > in dezelfde commit, en pusht meteen (operator, 9 okt 2026: "nieuwe Claude
 > moet onmiddellijk kunnen zien wat wij aan het doen zijn en de build gewoon

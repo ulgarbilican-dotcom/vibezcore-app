@@ -137,8 +137,7 @@ const STEPS: Step[] = [
     ],
     body: '',
     photo: 'https://vibezcore-audio.b-cdn.net/images/pic%20your%20move%20.png',
-    photoRatio: 1,
-    photoTop: 0.07, // operator 28 okt: "foto mag lager" — het hoofd viel achter "5 OF 5"
+    photoRatio: 1670 / 941, // 13 dec 2026: nieuwe staande foto, volledig in beeld (gezichten boven de tekst)
   },
 ];
 

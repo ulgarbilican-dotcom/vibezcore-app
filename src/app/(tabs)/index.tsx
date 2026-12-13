@@ -3366,21 +3366,20 @@ function AudioScreen({
             accessibilityRole="button"
             accessibilityLabel="Smart Bead Bracelet, launching early 2027"
           >
-            {/* Operator, 7 okt 2026: duidelijk apart blok — label boven de
-                foto, links; alles in een eigen kader met afgeronde hoeken. */}
-            <Text style={s.braceletCardEyebrow}>LAUNCHING EARLY 2027</Text>
+            {/* Operator, 13 dec 2026: witte kaart (ook in dark), tekst boven
+                de bracelet met telefoon. Echte tekst, geen tekst in de foto. */}
+            <Text style={s.braceletCardEyebrow} numberOfLines={1} adjustsFontSizeToFit>
+              SMART BEAD BRACELET · LAUNCHING EARLY 2027
+            </Text>
+            <Text style={s.braceletCardLead}>Instant</Text>
+            <Text style={s.braceletCardTitle} numberOfLines={1} adjustsFontSizeToFit>State Control</Text>
+            <Text style={s.braceletCardTitle} numberOfLines={1} adjustsFontSizeToFit>& Breathwork</Text>
+            <BalancedText style={s.braceletCardSub}>Guided by touch, on your wrist.</BalancedText>
             <Image
-              /* Productfoto (bracelet op zwart, zelfde als de bracelet-
-                 pagina): staat gecentreerd, dus past in elke uitsnede. */
-              source={imageSource('https://vibezcore-audio.b-cdn.net/images/pic%20hero%20home%202.png')}
+              source={require('../../../assets/images/cdn/bracelet-telefoon-wit.webp')}
               style={s.braceletCardImg}
-              resizeMode="cover"
+              resizeMode="contain"
             />
-            <View style={s.braceletCardRow}>
-              <Text style={s.braceletCardTitle}>Smart Bead Bracelet</Text>
-              <Text style={s.braceletCardChev}>›</Text>
-            </View>
-            <BalancedText style={s.braceletCardSub}>Nature meets tech. Your rhythm, on your wrist.</BalancedText>
           </Tap></TabReveal>
         )}
 
@@ -3803,33 +3802,28 @@ const s = StyleSheet.create({
     marginHorizontal: 16,
     marginTop: 48,
     marginBottom: 20,
-    padding: 16,
-    borderRadius: 22,
-    backgroundColor: C.surface,
-    borderWidth: 1,
-    borderColor: C.border,
+    paddingTop: 22,
+    paddingHorizontal: 20,
+    paddingBottom: 8,
+    borderRadius: 26,
+    backgroundColor: '#FFFFFF',
   },
   braceletCardImg: {
     width: '100%',
-    /* Vaste hoogte uit de kaartbreedte (schermbreedte min marges en padding),
-       want aspectRatio liet de foto op sommige toestellen schermhoog worden. */
-    height: Math.round((Dimensions.get('window').width - 64) * 0.6),
-    overflow: 'hidden',
-    marginTop: 12,
-    marginBottom: 14,
-    borderRadius: 14,
-    backgroundColor: '#000000',
+    height: undefined,
+    aspectRatio: 1520 / 1012,
+    marginTop: 10,
   },
   braceletCardEyebrow: {
-    color: C.dim,
+    color: '#008484',
     fontSize: 11,
     fontFamily: BrandFonts.bold,
-    letterSpacing: 1.5,
+    letterSpacing: 1,
+    marginBottom: 10,
   },
-  braceletCardRow: { flexDirection: 'row', alignItems: 'center', marginTop: 4 },
-  braceletCardTitle: { flex: 1, color: C.text, fontSize: 20, fontFamily: BrandFonts.bold, letterSpacing: -0.3 },
-  braceletCardChev: { color: C.dim, fontSize: 24, fontFamily: BrandFonts.regular, marginLeft: 8 },
-  braceletCardSub: { marginTop: 4, color: C.dim, fontSize: 14, fontFamily: BrandFonts.regular },
+  braceletCardLead: { color: '#0C0D14', fontSize: 30, lineHeight: 35, fontFamily: BrandFonts.regular, letterSpacing: -0.6 },
+  braceletCardTitle: { color: '#0C0D14', fontSize: 30, lineHeight: 35, fontFamily: BrandFonts.bold, letterSpacing: -0.6 },
+  braceletCardSub: { marginTop: 8, color: '#50505A', fontSize: 15, fontFamily: BrandFonts.regular },
   introOverlay: {
     zIndex: 50,
     elevation: 50,
